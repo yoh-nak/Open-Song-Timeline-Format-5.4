@@ -1,0 +1,518 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yoh-nak.github.io/ostf/schema/ostf-implementation-profile-1.0.schema.json",
+  "title": "OSTF Implementation Profile 1.0",
+  "description": "OSTF 5.4 written specification. Structural assertions do not establish execution, measured behavior, authorization or interoperability.",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "const": "OSTF-Implementation-Profile"
+    },
+    "profileVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "implementation": {
+      "$ref": "#/$defs/Identity"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "minItems": 1
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Offer"
+      },
+      "minItems": 1
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Dependency"
+      },
+      "minItems": 0
+    },
+    "extensions": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "profile",
+    "profileVersion",
+    "id",
+    "implementation",
+    "claims",
+    "offers",
+    "dependencies"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Action": {
+      "enum": [
+        "read",
+        "preserve",
+        "write",
+        "edit",
+        "render",
+        "generate",
+        "convert",
+        "exchange"
+      ]
+    },
+    "Module": {
+      "enum": [
+        "basic",
+        "midi",
+        "notation",
+        "vocal",
+        "audio",
+        "production",
+        "generative",
+        "expression",
+        "portable-dsp",
+        "reproducibility",
+        "lite",
+        "efficient-exchange"
+      ]
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sha256",
+        "byteLength",
+        "mediaType"
+      ],
+      "additionalProperties": false,
+      "description": "Exact immutable bytes. A URI is a locator subject to host access policy, not an instruction to fetch or execute."
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "recordType": {
+          "enum": [
+            "claim",
+            "observation",
+            "external-report"
+          ]
+        },
+        "recordId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "document",
+        "recordType",
+        "recordId"
+      ],
+      "additionalProperties": false,
+      "description": "A local record inside exact report bytes. Claim and observation remain different; an authored expected fixture is never a measured observation."
+    },
+    "Identity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "build": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "FamilySupport": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "family",
+        "versions"
+      ],
+      "additionalProperties": false,
+      "description": "Explicit exact family versions. A version range, wildcard or latest alias is not an exact version."
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "maxProjectBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxAssetBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxJsonDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxTracks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxNodes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxConcurrentJobs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxChunkBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sampleRatesHz": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 768000
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "audioChannels": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Declared upper bounds or supported sets, never inferred from an omitted limit. Request combinations still need one coherent offer."
+    },
+    "Dependency": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "engine",
+            "model",
+            "plugin",
+            "resource",
+            "environment",
+            "permission"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "identifier",
+        "availability"
+      ],
+      "additionalProperties": false
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "module": {
+          "$ref": "#/$defs/Module"
+        },
+        "moduleVersion": {
+          "const": "1.0.0"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "families": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FamilySupport"
+          },
+          "minItems": 1
+        },
+        "scope": {
+          "enum": [
+            "complete",
+            "bounded"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "featureIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "dependencyIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "basis": {
+          "enum": [
+            "self-declared",
+            "authored-fixture",
+            "reported-observation"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "module",
+        "moduleVersion",
+        "actions",
+        "families",
+        "scope",
+        "limitations",
+        "dependencyIds",
+        "basis",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "bounded"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "properties": {
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "reported-observation"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/EvidenceRef"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "An immutable implementation claim. Complete means the exact declared module/action/version contract, not every OSTF feature."
+    },
+    "EngineOfferRef": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "engineCapabilityId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "offerId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        }
+      },
+      "required": [
+        "document",
+        "engineCapabilityId",
+        "offerId"
+      ],
+      "additionalProperties": false,
+      "description": "References an actual immutable Generative Music EngineCapability and one of its offers. The referenced companion/resource closure is required when executing generation; this does not recreate the engine capability model."
+    },
+    "Offer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "claimIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "dependencyIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "generationOffers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EngineOfferRef"
+          },
+          "minItems": 0
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "claimIds",
+        "dependencyIds"
+      ],
+      "additionalProperties": false,
+      "description": "One coherent jointly supported action/module/version combination. Consumers must not union incompatible offers."
+    }
+  }
+}

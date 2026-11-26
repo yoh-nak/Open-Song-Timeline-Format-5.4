@@ -1,0 +1,1419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yoh-nak.github.io/ostf/schema/ostf-reproducibility-1.0.schema.json",
+  "title": "OSTF Reproducibility Profile 1.0.0",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "const": "OSTF-Reproducibility"
+    },
+    "profileVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "#/$defs/Id"
+    },
+    "score": {
+      "$ref": "ostf-production-session-0.7.schema.json#/$defs/score"
+    },
+    "productionSha256": {
+      "$ref": "#/$defs/Sha256"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Resource"
+      },
+      "minItems": 0
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Environment"
+      },
+      "minItems": 0
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Process"
+      },
+      "minItems": 0
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "minItems": 0
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "minItems": 0
+    },
+    "extensions": {
+      "$ref": "#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "profile",
+    "profileVersion",
+    "id",
+    "score",
+    "resources"
+  ],
+  "additionalProperties": false,
+  "description": "Optional exact-byte provenance, reproducibility conditions and evidence companion for OSTF5.4. This report layer is excluded from native musical-state freshness. Musical processing dependencies must be represented in their musical owners rather than depending on the native report. Claims, execution records and authored fixtures remain distinct; stored outputs remain playable independently of engine availability.",
+  "$defs": {
+    "Id": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "Sha256": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+    },
+    "Extensions": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+    },
+    "ByteRange": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "offset",
+        "length"
+      ],
+      "additionalProperties": false,
+      "description": "Half-open interval of exact stored bytes; offset+length must fit the named resource. No decompression or character conversion is implicit."
+    },
+    "AudioWindow": {
+      "type": "object",
+      "properties": {
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "frameCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "startFrame",
+        "frameCount"
+      ],
+      "additionalProperties": false,
+      "description": "Decoded multichannel sample-frame interval. One frame contains one sample per channel. A comparison applies this same interval to both operands unless separate selectors explicitly provide equally sized intervals."
+    },
+    "DecodedAudio": {
+      "type": "object",
+      "properties": {
+        "sampleRateHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 768000
+        },
+        "audioChannels": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "frameCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sampleConvention": {
+          "const": "normalized-linear-amplitude"
+        },
+        "decoderDescription": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identified decoding method/version and scaling convention; this metadata does not replace actual source bytes."
+        }
+      },
+      "required": [
+        "sampleRateHz",
+        "audioChannels",
+        "frameCount",
+        "sampleConvention",
+        "decoderDescription"
+      ],
+      "additionalProperties": false,
+      "description": "Observational decoded-audio metadata, not a new Production playback source registry. Actual playback ownership remains in Production/Audio Model."
+    },
+    "Resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "reference",
+            "output",
+            "recipe",
+            "state",
+            "environment",
+            "evidence",
+            "document",
+            "other"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "decodedAudio": {
+          "$ref": "#/$defs/DecodedAudio"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "uri",
+        "sha256",
+        "byteLength",
+        "mediaType"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable exact-byte artifact. The URI is a locator, not execution/network permission. Native manifest binding kind is reproducibilityResource. A resource may describe the same bytes as an existing Production asset without acquiring playback ownership."
+    },
+    "Selector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "json-pointer"
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+            }
+          },
+          "required": [
+            "kind",
+            "pointer"
+          ],
+          "additionalProperties": false,
+          "description": "RFC6901 pointer inside exact pinned JSON bytes. Empty pointer selects the whole JSON value. No write authority."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "byte-range"
+            },
+            "range": {
+              "$ref": "#/$defs/ByteRange"
+            }
+          },
+          "required": [
+            "kind",
+            "range"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "audio-frames"
+            },
+            "window": {
+              "$ref": "#/$defs/AudioWindow"
+            }
+          },
+          "required": [
+            "kind",
+            "window"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "local-id"
+            },
+            "collectionPointer": {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "collectionPointer",
+            "id"
+          ],
+          "additionalProperties": false,
+          "description": "Select exactly one record with this id in a named array of the pinned JSON document. Missing or duplicate IDs are unresolved, never guessed."
+        }
+      ]
+    },
+    "Subject": {
+      "type": "object",
+      "properties": {
+        "resourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "selector": {
+          "$ref": "#/$defs/Selector"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "resourceId"
+      ],
+      "additionalProperties": false,
+      "description": "A comparison subject or reference is pinned by the resource digest and an optional explicit selector. References never retarget to a same-spelled live project ID."
+    },
+    "Software": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactResourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "configurationResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "description": "Exact implementation identity when supplied. A display name/version alone is not enough to promise reproducibility; executable/configuration resources can remain unavailable."
+    },
+    "Platform": {
+      "type": "object",
+      "properties": {
+        "operatingSystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accelerator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "operatingSystem",
+        "architecture"
+      ],
+      "additionalProperties": false
+    },
+    "NumericEnvironment": {
+      "type": "object",
+      "properties": {
+        "sampleRepresentation": {
+          "enum": [
+            "binary32",
+            "binary64",
+            "integer-pcm",
+            "implementation-defined"
+          ]
+        },
+        "rounding": {
+          "enum": [
+            "nearest-ties-to-even",
+            "toward-zero",
+            "toward-positive",
+            "toward-negative",
+            "implementation-defined",
+            "unknown"
+          ]
+        },
+        "fusedMultiplyAdd": {
+          "enum": [
+            "required",
+            "forbidden",
+            "allowed",
+            "unknown"
+          ]
+        },
+        "denormals": {
+          "enum": [
+            "preserved",
+            "flushed",
+            "implementation-defined",
+            "unknown"
+          ]
+        },
+        "mathLibrary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blockSizeFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "threading": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sampleRepresentation",
+        "rounding",
+        "fusedMultiplyAdd",
+        "denormals"
+      ],
+      "additionalProperties": false,
+      "description": "Recorded arithmetic conditions. Availability of the same nominal precision does not establish the same elementary-function results, accumulation order, decoder, hardware or scheduling."
+    },
+    "RandomStream": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "algorithmVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seedResourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "initialStateResourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "consumptionRule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "algorithm",
+        "algorithmVersion",
+        "consumptionRule"
+      ],
+      "additionalProperties": false,
+      "description": "An explicit pseudorandom stream definition and consumption order. Seed and/or initial state must exist for a claim requiring replay. A stream name alone is not a determinism guarantee."
+    },
+    "Environment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "software": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Software"
+          },
+          "minItems": 1
+        },
+        "platform": {
+          "$ref": "#/$defs/Platform"
+        },
+        "numeric": {
+          "$ref": "#/$defs/NumericEnvironment"
+        },
+        "randomStreams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RandomStream"
+          },
+          "minItems": 0
+        },
+        "configurationResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "software",
+        "platform",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable environment declaration. It can be a planned configuration rather than an executed environment; actual execution is recorded separately in Observation."
+    },
+    "Process": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "generation",
+            "analysis",
+            "separation",
+            "resynthesis",
+            "dsp",
+            "conversion",
+            "comparison",
+            "other"
+          ]
+        },
+        "recordKind": {
+          "enum": [
+            "recipe",
+            "execution-record",
+            "authored-fixture"
+          ]
+        },
+        "environmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "softwareId": {
+          "$ref": "#/$defs/Id"
+        },
+        "inputResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "outputResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "parameterResourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "stateBeforeResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "stateAfterResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "randomStreamIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "dependsOnProcessIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "recordKind",
+        "environmentId",
+        "softwareId",
+        "inputResourceIds",
+        "outputResourceIds",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "description": "A directed provenance/recipe step. Process dependencies and immutable resource dependencies are acyclic. An input ID may be shared for storage, but output identity is never inferred from labels. A recipe or fixture does not assert that the process ran."
+    },
+    "Criterion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "bytes-equal"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "description": "Exact selected resource-byte equality. Different containers or metadata bytes are unequal even if decoded audio sounds identical."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "json-value-equal"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "description": "Exact parsed JSON-value equality with object order ignored, array order retained, types retained and no Unicode normalization or timing/pitch coercion."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "pcm-max-absolute-error"
+            },
+            "tolerance": {
+              "type": "number",
+              "minimum": 0
+            },
+            "alignment": {
+              "const": "none"
+            },
+            "window": {
+              "$ref": "#/$defs/AudioWindow"
+            }
+          },
+          "required": [
+            "kind",
+            "tolerance",
+            "alignment"
+          ],
+          "additionalProperties": false,
+          "description": "Maximum absolute normalized sample error over equal-rate, equal-channel, equal-frame operands; no gain/time alignment. Optional window selects the same interval in both resources."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "pcm-root-mean-square-error"
+            },
+            "tolerance": {
+              "type": "number",
+              "minimum": 0
+            },
+            "alignment": {
+              "const": "none"
+            },
+            "window": {
+              "$ref": "#/$defs/AudioWindow"
+            }
+          },
+          "required": [
+            "kind",
+            "tolerance",
+            "alignment"
+          ],
+          "additionalProperties": false,
+          "description": "Square root of the mean squared normalized sample difference over all compared frames/channels; no hidden weighting, gain normalization, resampling or temporal alignment."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "identified-method"
+            },
+            "methodResourceId": {
+              "$ref": "#/$defs/Id"
+            },
+            "resultUnit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "comparison": {
+              "enum": [
+                "less-or-equal",
+                "greater-or-equal",
+                "equal"
+              ]
+            },
+            "threshold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "methodResourceId",
+            "resultUnit",
+            "comparison",
+            "threshold"
+          ],
+          "additionalProperties": false,
+          "description": "The exact versioned method artifact defines preprocessing, target universe, aggregation and missing-data handling. Method bytes are descriptive until separately authorized for execution."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "human-protocol"
+            },
+            "protocolResourceId": {
+              "$ref": "#/$defs/Id"
+            },
+            "question": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "protocolResourceId",
+            "question"
+          ],
+          "additionalProperties": false,
+          "description": "Human decision under a preserved protocol. It is not a signal measurement or universal perceptual equivalence proof."
+        }
+      ]
+    },
+    "Condition": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "resource",
+            "environment",
+            "license-or-access",
+            "capability",
+            "scope",
+            "other"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "description"
+      ],
+      "additionalProperties": false,
+      "description": "An explicit condition for the claimed result. A rights string is a claim, not an authorization grant; the consumer decides current availability."
+    },
+    "GenerationLink": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "candidateId": {
+          "$ref": "#/$defs/Id"
+        },
+        "requirementId": {
+          "$ref": "#/$defs/Id"
+        },
+        "assessmentId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "additionalProperties": false,
+      "description": "Non-digest contextual link into the single current Generative Music companion. Existing records are immutable; every supplied child ID must belong to the named request/candidate. Musical subjects remain independently exact-byte pinned."
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "preserved-result",
+            "bit-reproduction",
+            "numerical-equivalence",
+            "semantic-equivalence",
+            "perceptual-evaluation",
+            "edit-capability",
+            "constraint-satisfaction"
+          ]
+        },
+        "assertion": {
+          "enum": [
+            "supported",
+            "unsupported",
+            "unknown"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "provider-declaration",
+            "author-declaration",
+            "authored-fixture"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/Subject"
+        },
+        "reference": {
+          "$ref": "#/$defs/Subject"
+        },
+        "criterion": {
+          "$ref": "#/$defs/Criterion"
+        },
+        "processIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "environmentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "requiredResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "minItems": 0
+        },
+        "scopeDescription": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "generationLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GenerationLink"
+          },
+          "minItems": 0
+        },
+        "supersedesId": {
+          "$ref": "#/$defs/Id"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "assertion",
+        "basis",
+        "subject",
+        "criterion",
+        "requiredResourceIds",
+        "conditions",
+        "scopeDescription",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable scoped assertion, not a test result. A supported declaration is not an observed pass. Different claim kinds are independent axes rather than cumulative quality levels.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "bit-reproduction"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "reference",
+              "processIds",
+              "environmentIds"
+            ],
+            "properties": {
+              "criterion": {
+                "properties": {
+                  "kind": {
+                    "const": "bytes-equal"
+                  }
+                }
+              },
+              "processIds": {
+                "minItems": 1
+              },
+              "environmentIds": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "numerical-equivalence"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "reference"
+            ],
+            "properties": {
+              "criterion": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "pcm-max-absolute-error",
+                      "pcm-root-mean-square-error",
+                      "identified-method"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "semantic-equivalence"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "reference"
+            ],
+            "properties": {
+              "criterion": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "json-value-equal",
+                      "identified-method"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "perceptual-evaluation"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "criterion": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "human-protocol",
+                      "identified-method"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "preserved-result"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "criterion": {
+                "properties": {
+                  "kind": {
+                    "const": "bytes-equal"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Measurement": {
+      "type": "object",
+      "properties": {
+        "metric": {
+          "enum": [
+            "bytes-equal",
+            "json-value-equal",
+            "pcm-max-absolute-error",
+            "pcm-root-mean-square-error",
+            "identified-method"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comparedFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "comparedChannels": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "metric",
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "Observed metric using the exact claim criterion. Native equality metrics use boolean values and unit boolean; native PCM metrics use nonnegative numbers and unit normalized-linear-amplitude.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "enum": [
+                  "bytes-equal",
+                  "json-value-equal"
+                ]
+              }
+            },
+            "required": [
+              "metric"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "boolean"
+              },
+              "unit": {
+                "const": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "enum": [
+                  "pcm-max-absolute-error",
+                  "pcm-root-mean-square-error"
+                ]
+              }
+            },
+            "required": [
+              "metric"
+            ]
+          },
+          "then": {
+            "required": [
+              "comparedFrames",
+              "comparedChannels"
+            ],
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "const": "normalized-linear-amplitude"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Observation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "claimId": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "enum": [
+            "met",
+            "unmet",
+            "unknown",
+            "not-run"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "execution",
+            "independent-evaluation",
+            "human-decision",
+            "authored-fixture"
+          ]
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "processId": {
+          "$ref": "#/$defs/Id"
+        },
+        "evidenceResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Measurement"
+          },
+          "minItems": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedOutcome": {
+          "enum": [
+            "met",
+            "unmet",
+            "unknown"
+          ]
+        },
+        "supersedesId": {
+          "$ref": "#/$defs/Id"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "claimId",
+        "status",
+        "basis",
+        "details"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable observed report or explicitly unexecuted authored illustration. A missing report is unknown, never a pass. Verification of evidence/identity/trust is a consumer action, not granted by a status label.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "authored-fixture"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "not-run"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "observedAt"
+                  ]
+                },
+                {
+                  "required": [
+                    "measurements"
+                  ]
+                },
+                {
+                  "required": [
+                    "evidenceResourceIds"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "met",
+                  "unmet"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "observedAt",
+              "evidenceResourceIds",
+              "observer"
+            ],
+            "properties": {
+              "basis": {
+                "enum": [
+                  "execution",
+                  "independent-evaluation",
+                  "human-decision"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "expectedOutcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "authored-fixture"
+              },
+              "status": {
+                "const": "not-run"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "execution",
+                  "independent-evaluation"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "met",
+                  "unmet"
+                ]
+              }
+            },
+            "required": [
+              "basis",
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "environmentId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not-run"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "observedAt"
+                  ]
+                },
+                {
+                  "required": [
+                    "measurements"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

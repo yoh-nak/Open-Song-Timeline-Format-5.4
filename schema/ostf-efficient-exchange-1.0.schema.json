@@ -1,0 +1,1443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yoh-nak.github.io/ostf/schema/ostf-efficient-exchange-1.0.schema.json",
+  "title": "OSTF Efficient Exchange 1.0",
+  "description": "OSTF 5.4 written specification. Structural assertions do not establish execution, measured behavior, authorization or interoperability.",
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "const": "OSTF-Efficient-Exchange"
+    },
+    "protocolVersion": {
+      "const": "1.0.0"
+    },
+    "messageId": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "operation": {
+      "enum": [
+        "inventoryRequest",
+        "inventory",
+        "blobRequest",
+        "blobChunk",
+        "fragmentRequest",
+        "fragment",
+        "propose",
+        "proposalStatus",
+        "statusRequest",
+        "commit",
+        "commitResult",
+        "discard",
+        "diagnostic"
+      ]
+    },
+    "inReplyTo": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "payload": {},
+    "extensions": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "protocol",
+    "protocolVersion",
+    "messageId",
+    "operation",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "inventoryRequest"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/InventoryRequest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "inventory"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/InventoryPublication"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "blobRequest"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/BlobRequest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "blobChunk"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/BlobChunk"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "fragmentRequest"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/FragmentRequest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "fragment"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Fragment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "propose"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Propose"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "proposalStatus"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/ProposalStatus"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "statusRequest"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/StatusRequest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "commit"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Commit"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "commitResult"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/CommitResult"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "discard"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Discard"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "diagnostic"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/DiagnosticMessage"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "BlobIdentity": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "sha256",
+        "byteLength"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable complete byte sequence. Hash equality is storage reuse only; native entity/asset IDs and owners remain distinct."
+    },
+    "Member": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "ostf-package-manifest-1.4.schema.json#/$defs/path"
+        },
+        "blob": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "blob",
+        "mediaType"
+      ],
+      "additionalProperties": false,
+      "description": "One case-sensitive native package member. Duplicate or colliding paths and directory traversal are forbidden by container semantics."
+    },
+    "Inventory": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "OSTF-Transfer-Inventory"
+        },
+        "version": {
+          "const": "1.0.0"
+        },
+        "projectId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "full-project",
+            "musical-snapshot"
+          ]
+        },
+        "closure": {
+          "const": "closed"
+        },
+        "manifestPath": {
+          "const": "manifest.json"
+        },
+        "manifest": {
+          "$ref": "ostf-package-manifest-1.4.schema.json"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "projectId",
+        "kind",
+        "closure",
+        "manifestPath",
+        "manifest",
+        "members"
+      ],
+      "additionalProperties": false,
+      "description": "Complete native package member inventory with its decoded Manifest view. The manifest member itself is included; its view equals its exact decoded JSON. No hash of this inventory appears inside its own body."
+    },
+    "BoundInventory": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "dataBase64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$(?![\\s\\S])",
+          "description": "Padded standard RFC 4648 Base64 of exact bytes; no whitespace, URL-safe alphabet or implicit JSON canonicalization."
+        },
+        "value": {
+          "$ref": "#/$defs/Inventory"
+        }
+      },
+      "required": [
+        "sha256",
+        "byteLength",
+        "dataBase64",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "Exact UTF-8 Inventory bytes, their SHA-256/length, and matching readable parsed JSON value. The digest is over decoded dataBase64, never a reserialization of value."
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "maxInventoryBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxMemberBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxChunkBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxFragmentBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxRecipeSegments": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxStagedBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "maxTransactions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Omitted constraints are not unlimited promises. Sender and receiver agree effective bounds; receivers may reject before allocation."
+    },
+    "Selector": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "documentPath": {
+          "$ref": "ostf-package-manifest-1.4.schema.json#/$defs/path"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$(?![\\s\\S])",
+          "description": "RFC 6901 plain JSON Pointer in the exact bound document; an empty string selects its root. No implicit URI-fragment decoding or authorization."
+        },
+        "purpose": {
+          "enum": [
+            "target",
+            "context",
+            "dependency"
+          ]
+        },
+        "entity": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/EntityRef"
+        }
+      },
+      "required": [
+        "id",
+        "documentPath",
+        "pointer",
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "description": "A request for an exact subtree in a pinned inventory. Optional entity corroborates identity and must resolve to the selected value; it grants no write permission."
+    },
+    "FragmentEntry": {
+      "type": "object",
+      "properties": {
+        "selectorId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "documentPath": {
+          "$ref": "ostf-package-manifest-1.4.schema.json#/$defs/path"
+        },
+        "documentSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$(?![\\s\\S])",
+          "description": "RFC 6901 plain JSON Pointer in the exact bound document; an empty string selects its root. No implicit URI-fragment decoding or authorization."
+        },
+        "purpose": {
+          "enum": [
+            "target",
+            "context",
+            "dependency"
+          ]
+        },
+        "value": {}
+      },
+      "required": [
+        "selectorId",
+        "documentPath",
+        "documentSha256",
+        "pointer",
+        "purpose",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "An exact decoded JSON subtree, not a standalone OSTF document. Corresponding selector identity, source hash and pointer must match."
+    },
+    "Omission": {
+      "type": "object",
+      "properties": {
+        "selectorId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "reason": {
+          "enum": [
+            "not-found",
+            "not-authorized",
+            "too-large",
+            "unsupported",
+            "dependency-unavailable"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "selectorId",
+        "reason",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentChange": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "ostf-package-manifest-1.4.schema.json#/$defs/path"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "replace",
+            "remove"
+          ]
+        },
+        "expectedSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "resultSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "allowedPointers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:/(?:[^~]|~[01])*)?$(?![\\s\\S])",
+            "description": "RFC 6901 plain JSON Pointer in the exact bound document; an empty string selects its root. No implicit URI-fragment decoding or authorization."
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "protectedPointers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:/(?:[^~]|~[01])*)?$(?![\\s\\S])",
+            "description": "RFC 6901 plain JSON Pointer in the exact bound document; an empty string selects its root. No implicit URI-fragment decoding or authorization."
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "path",
+        "operation",
+        "allowedPointers",
+        "protectedPointers"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "add"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "resultSha256"
+            ],
+            "not": {
+              "required": [
+                "expectedSha256"
+              ]
+            },
+            "properties": {
+              "allowedPointers": {
+                "const": [
+                  ""
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "replace"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "expectedSha256",
+              "resultSha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "remove"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "expectedSha256"
+            ],
+            "not": {
+              "required": [
+                "resultSha256"
+              ]
+            },
+            "properties": {
+              "allowedPointers": {
+                "const": [
+                  ""
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "description": "Requested semantic write scope on a complete document. Add/remove require root scope. Array structural changes require the containing array; protected pointers remain immutable."
+    },
+    "AssetChange": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "ostf-package-manifest-1.4.schema.json#/$defs/path"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "replace",
+            "remove"
+          ]
+        },
+        "expectedSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "resultSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "path",
+        "operation"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "add"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "resultSha256"
+            ],
+            "not": {
+              "required": [
+                "expectedSha256"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "replace"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "expectedSha256",
+              "resultSha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "remove"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "required": [
+              "expectedSha256"
+            ],
+            "not": {
+              "required": [
+                "resultSha256"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Explicit asset/member authorization distinct from document subtrees. Metadata and binding changes for this asset remain within the named native target."
+    },
+    "CopySegment": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "copy"
+        },
+        "source": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "offset",
+        "byteLength"
+      ],
+      "additionalProperties": false,
+      "description": "Copy this exact byte interval from an already authorized complete immutable source blob. Must be in bounds; cannot read a local filesystem path."
+    },
+    "LiteralSegment": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "literal"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "dataBase64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$(?![\\s\\S])",
+          "description": "Padded standard RFC 4648 Base64 of exact bytes; no whitespace, URL-safe alphabet or implicit JSON canonicalization."
+        }
+      },
+      "required": [
+        "kind",
+        "byteLength",
+        "sha256",
+        "dataBase64"
+      ],
+      "additionalProperties": false,
+      "description": "Exact literal bytes. Segment length/hash must match; the whole recipe output has its own independent digest."
+    },
+    "BlobRecipe": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/CopySegment"
+              },
+              {
+                "$ref": "#/$defs/LiteralSegment"
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "output",
+        "segments"
+      ],
+      "additionalProperties": false,
+      "description": "Concatenate listed segments in order. Length sum and resulting SHA-256 must equal output. No scripts, compression opcodes, recursive recipes or implicit text normalization."
+    },
+    "Proposal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "baseInventory": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "resultInventory": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DocumentChange"
+          },
+          "minItems": 0
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AssetChange"
+          },
+          "minItems": 0
+        },
+        "recipes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BlobRecipe"
+          },
+          "minItems": 0
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "enum": [
+            "user-authored",
+            "implementation-authored",
+            "authored-fixture"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "baseInventory",
+        "resultInventory",
+        "documents",
+        "assets",
+        "recipes",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "description": "An immutable complete proposed musical-state transaction. Both inventories must be closed musical snapshots of the same project using Score5.4. No adoption follows merely from receiving it."
+    },
+    "BoundProposal": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "dataBase64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$(?![\\s\\S])",
+          "description": "Padded standard RFC 4648 Base64 of exact bytes; no whitespace, URL-safe alphabet or implicit JSON canonicalization."
+        },
+        "value": {
+          "$ref": "#/$defs/Proposal"
+        }
+      },
+      "required": [
+        "sha256",
+        "byteLength",
+        "dataBase64",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "Exact UTF-8 proposal bytes, SHA-256/length and matching readable JSON value. This object is outside the bytes it binds."
+    },
+    "Diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "unsupported-operation",
+            "unsupported-family",
+            "unsupported-capability",
+            "access-denied",
+            "limit-exceeded",
+            "missing-resource",
+            "invalid-inventory",
+            "byte-mismatch",
+            "invalid-fragment",
+            "invalid-proposal",
+            "scope-conflict",
+            "protected-change",
+            "stale-base",
+            "idempotency-conflict",
+            "already-terminal",
+            "transaction-expired",
+            "outcome-unknown",
+            "internal-error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "$ref": "ostf-package-manifest-1.4.schema.json#/$defs/path"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$(?![\\s\\S])",
+          "description": "RFC 6901 plain JSON Pointer in the exact bound document; an empty string selects its root. No implicit URI-fragment decoding or authorization."
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "InventoryRequest": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "inventorySha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        }
+      },
+      "required": [
+        "projectId"
+      ],
+      "additionalProperties": false,
+      "description": "Without a digest, request a new frozen inventory of the current authorized project; with one, request that exact retained inventory."
+    },
+    "InventoryPublication": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/BoundInventory"
+        }
+      },
+      "required": [
+        "record"
+      ],
+      "additionalProperties": false,
+      "description": "Publishing inventory metadata never authorizes applying or playing any member."
+    },
+    "BlobRequest": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "blob",
+        "offset",
+        "byteLength"
+      ],
+      "additionalProperties": false,
+      "description": "Bounded byte interval. A zero-length request is allowed only for an actually empty blob at offset0."
+    },
+    "BlobChunk": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "chunkSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "dataBase64": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$(?![\\s\\S])",
+          "description": "Padded standard RFC 4648 Base64 of exact bytes; no whitespace, URL-safe alphabet or implicit JSON canonicalization."
+        }
+      },
+      "required": [
+        "blob",
+        "offset",
+        "byteLength",
+        "chunkSha256",
+        "dataBase64"
+      ],
+      "additionalProperties": false,
+      "description": "One bounded byte interval. Strict Base64 decoding, exact requested range, chunk hash and final whole-blob verification are all required before use."
+    },
+    "FragmentRequest": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selector"
+          },
+          "minItems": 1
+        },
+        "includeDeclaredDependencies": {
+          "type": "boolean"
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "inventory",
+        "selectors",
+        "includeDeclaredDependencies",
+        "maxBytes"
+      ],
+      "additionalProperties": false,
+      "description": "Selective read request. Context is requested data only; it is neither a complete project nor a mutation grant."
+    },
+    "Fragment": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "$ref": "#/$defs/BlobIdentity"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FragmentEntry"
+          },
+          "minItems": 0
+        },
+        "omissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omission"
+          },
+          "minItems": 0
+        },
+        "selectionComplete": {
+          "type": "boolean"
+        },
+        "dependencyClosure": {
+          "enum": [
+            "complete",
+            "incomplete",
+            "not-requested"
+          ]
+        },
+        "dependencyMembers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "inventory",
+        "entries",
+        "omissions",
+        "selectionComplete",
+        "dependencyClosure",
+        "dependencyMembers"
+      ],
+      "additionalProperties": false,
+      "description": "Honest response coverage. Complete selected subtrees do not mean a complete project. Missing or omitted native dependencies remain explicit."
+    },
+    "Propose": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "proposal": {
+          "$ref": "#/$defs/BoundProposal"
+        },
+        "inventories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BoundInventory"
+          },
+          "minItems": 0,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "transactionId",
+        "idempotencyKey",
+        "proposal"
+      ],
+      "additionalProperties": false,
+      "description": "Inventories may accompany the proposal or be resolved from the authenticated peer cache by exact digest; missing data leaves the transaction waiting-resources."
+    },
+    "ProposalStatus": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "proposalSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "waiting-resources",
+            "ready",
+            "rejected",
+            "discarded",
+            "expired",
+            "applied"
+          ]
+        },
+        "missingBlobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BlobIdentity"
+          },
+          "minItems": 0
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "transactionId",
+        "proposalSha256",
+        "sequence",
+        "state",
+        "missingBlobs",
+        "diagnostics"
+      ],
+      "additionalProperties": false,
+      "description": "Monotonic sequence for this transaction. Ready is staged and does not reserve the live base; commit must check freshness and authority again."
+    },
+    "StatusRequest": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "proposalSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "transactionId",
+        "proposalSha256"
+      ],
+      "additionalProperties": false
+    },
+    "Commit": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "proposalSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "transactionId",
+        "proposalSha256",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false,
+      "description": "Requests one atomic application under existing host authorization. The bound proposal fixes the base, result and requested write scopes."
+    },
+    "CommitResult": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "proposalSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "outcome": {
+          "enum": [
+            "applied",
+            "not-applied",
+            "unknown"
+          ]
+        },
+        "resultInventorySha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "transactionId",
+        "proposalSha256",
+        "idempotencyKey",
+        "outcome",
+        "diagnostics"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "applied"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "resultInventorySha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "not-applied"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "resultInventorySha256"
+              ]
+            },
+            "properties": {
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Diagnostic"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "resultInventorySha256"
+              ]
+            },
+            "properties": {
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Diagnostic"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "Unknown means the outcome cannot safely be established, not an invitation to retry as a new transaction."
+    },
+    "Discard": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "proposalSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "transactionId",
+        "proposalSha256"
+      ],
+      "additionalProperties": false,
+      "description": "Discard uncommitted staging. It never reverses an applied transaction and does not delete unrelated content-addressed blobs."
+    },
+    "DiagnosticMessage": {
+      "type": "object",
+      "properties": {
+        "transactionId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "diagnostics"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

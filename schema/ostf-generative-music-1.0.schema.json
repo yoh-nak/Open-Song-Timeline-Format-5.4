@@ -1,0 +1,2696 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yoh-nak.github.io/ostf/schema/ostf-generative-music-1.0.schema.json",
+  "title": "OSTF Generative Music Profile 1.0.0",
+  "description": "Optional native companion for OSTF5.3, preserving immutable generation requests, editable outputs, capability snapshots and explicit host adoption. Musical content and audio remain in their established Score/Production representations.",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "const": "OSTF-Generative-Music"
+    },
+    "profileVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "#/$defs/Id"
+    },
+    "score": {
+      "$ref": "ostf-production-session-0.6.schema.json#/$defs/score"
+    },
+    "productionSha256": {
+      "$ref": "#/$defs/Sha256"
+    },
+    "activeContextId": {
+      "$ref": "#/$defs/Id"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Resource"
+      },
+      "minItems": 1
+    },
+    "contexts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Context"
+      },
+      "minItems": 1
+    },
+    "engines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EngineCapability"
+      },
+      "minItems": 0
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Request"
+      },
+      "minItems": 0
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "minItems": 0
+    },
+    "adoptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Adoption"
+      },
+      "minItems": 0
+    },
+    "extensions": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "profile",
+    "profileVersion",
+    "id",
+    "score",
+    "activeContextId",
+    "resources",
+    "contexts"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Id": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "Sha256": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+    },
+    "Priority": {
+      "enum": [
+        "required",
+        "preferred"
+      ]
+    },
+    "Operation": {
+      "enum": [
+        "generate",
+        "regenerate",
+        "continue",
+        "insert",
+        "delete",
+        "transform"
+      ]
+    },
+    "OutputMode": {
+      "enum": [
+        "audio",
+        "symbolic",
+        "hybrid"
+      ]
+    },
+    "MaterialDomain": {
+      "enum": [
+        "monophonic",
+        "single-instrument-polyphonic",
+        "multi-instrument-mixture",
+        "unpitched"
+      ]
+    },
+    "Granularity": {
+      "enum": [
+        "project",
+        "part",
+        "voice",
+        "note",
+        "phoneme",
+        "component"
+      ]
+    },
+    "OutputKind": {
+      "enum": [
+        "audio",
+        "core-notes",
+        "score-data",
+        "notation",
+        "lyrics",
+        "phonemes",
+        "alignment",
+        "engine-state"
+      ]
+    },
+    "ConditioningKind": {
+      "enum": [
+        "audio",
+        "score",
+        "notation",
+        "midi",
+        "lyrics",
+        "phonemes",
+        "style",
+        "performance",
+        "engine-state"
+      ]
+    },
+    "EditAction": {
+      "enum": [
+        "pitch-shift",
+        "pitch-curve",
+        "gain",
+        "gain-curve",
+        "formant-shift",
+        "time-warp",
+        "spectral-mask",
+        "replace",
+        "reverse",
+        "engine-operation",
+        "note-insert",
+        "note-delete",
+        "lyrics-replace",
+        "phoneme-replace",
+        "expression-change",
+        "regenerate"
+      ]
+    },
+    "EditMethod": {
+      "enum": [
+        "public-dsp",
+        "engine-resynthesis"
+      ]
+    },
+    "ConstraintKind": {
+      "enum": [
+        "preserve",
+        "musical-context",
+        "continuity",
+        "boundary",
+        "custom"
+      ]
+    },
+    "AudioFormat": {
+      "type": "object",
+      "properties": {
+        "container": {
+          "const": "wav"
+        },
+        "sampleFormat": {
+          "enum": [
+            "pcm-s16le",
+            "pcm-s24le",
+            "pcm-s32le",
+            "pcm-f32le",
+            "pcm-f64le"
+          ]
+        },
+        "sampleRateHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 768000
+        },
+        "channels": {
+          "enum": [
+            1,
+            2
+          ]
+        }
+      },
+      "required": [
+        "container",
+        "sampleFormat",
+        "sampleRateHz",
+        "channels"
+      ],
+      "additionalProperties": false,
+      "description": "Portable requested waveform format. Native 5.3 Production keeps the mono/stereo baseline. No resampling or format coercion is implicit."
+    },
+    "Prompt": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Natural-language data, not executable authority."
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "BCP-47 language tag when known; absence is unspecified."
+        },
+        "negativeText": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional avoidance preference; does not weaken explicit requirements."
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "snapshot-project",
+            "engine-state",
+            "parameters",
+            "evidence",
+            "other"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Resolvable through a generationResource binding; not a fetch instruction."
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "uri",
+        "sha256",
+        "byteLength",
+        "mediaType"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "snapshot-project"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mediaType": {
+                "const": "application/vnd.ostf-project+zip"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Non-audio Generation resource. Waveforms remain Production audioSource assets inside their bound project contexts."
+    },
+    "Context": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "projectResourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "scoreSha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "productionSha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "projectResourceId",
+        "scoreSha256"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable history-free, closed OSTFP snapshot. Exact inner Score and optional Production bytes are pinned. Native contexts exclude Generation companions/messages."
+    },
+    "PointerSelection": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "enum": [
+            "score",
+            "production"
+          ]
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$(?![\\s\\S])",
+          "description": "RFC6901 JSON Pointer inside the exact named context document; empty string selects that document root. It is a location, not a stable musical identity."
+        }
+      },
+      "required": [
+        "document",
+        "pointer"
+      ],
+      "additionalProperties": false
+    },
+    "SourceTickRange": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "const": "source-ticks"
+        },
+        "startTick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "durationTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "domain",
+        "startTick",
+        "durationTicks"
+      ],
+      "additionalProperties": false,
+      "description": "Half-open source-global Score interval in this context PPQ. Zero duration is a point, permitted only for an insert/continue anchor."
+    },
+    "PerformanceTickRange": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "const": "performance-ticks"
+        },
+        "performancePlanId": {
+          "$ref": "#/$defs/Id"
+        },
+        "visitId": {
+          "$ref": "#/$defs/Id"
+        },
+        "startTick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "durationTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "domain",
+        "performancePlanId",
+        "visitId",
+        "startTick",
+        "durationTicks"
+      ],
+      "additionalProperties": false,
+      "description": "Half-open interval in the finite Performance Plan clock, bounded to the named Visit. Never silently applied to every repetition."
+    },
+    "SourceFrameRange": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "const": "source-frames"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Id"
+        },
+        "startFrame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "frameCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "domain",
+        "assetId",
+        "startFrame",
+        "frameCount"
+      ],
+      "additionalProperties": false,
+      "description": "Decoded sample-frame interval in a Production audioSource asset of the named context. Frame ranges do not imply selected timeline placement."
+    },
+    "TimeRange": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceTickRange"
+        },
+        {
+          "$ref": "#/$defs/PerformanceTickRange"
+        },
+        {
+          "$ref": "#/$defs/SourceFrameRange"
+        }
+      ],
+      "description": "Explicit time domain. Tick/frame/rational conversion never silently rounds; a declared map or materialized result is required."
+    },
+    "Selection": {
+      "type": "object",
+      "properties": {
+        "contextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "wholeProject": {
+          "const": true
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/EntityRef"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "jsonPointers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PointerSelection"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TimeRange"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "contextId"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "wholeProject"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "entities"
+                ]
+              },
+              {
+                "required": [
+                  "jsonPointers"
+                ]
+              },
+              {
+                "required": [
+                  "ranges"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "wholeProject"
+                ]
+              }
+            ]
+          },
+          "anyOf": [
+            {
+              "required": [
+                "entities"
+              ]
+            },
+            {
+              "required": [
+                "jsonPointers"
+              ]
+            },
+            {
+              "required": [
+                "ranges"
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "Selectors resolve only in this immutable context. Different selectors are intersected; entries within each list form a union. Absence is not an inferred referent."
+    },
+    "Scope": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "project",
+            "selection"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/Selection"
+        },
+        "readContext": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "minItems": 0
+        },
+        "protected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "minItems": 0
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "readContext",
+        "protected"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "project"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "required": [
+                  "wholeProject"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "target": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "wholeProject"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Target is writable scope. Read-only neighboring context and protected material never expand it. All scope selections bind the Request baseContextId."
+    },
+    "Conditioning": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "$ref": "#/$defs/ConditioningKind"
+        },
+        "selection": {
+          "$ref": "#/$defs/Selection"
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "selection"
+          ]
+        },
+        {
+          "required": [
+            "resourceIds"
+          ]
+        }
+      ],
+      "description": "Frozen input evidence. Weight is an engine-relative preference, not a hard constraint or a calibrated probability."
+    },
+    "OutputRequirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "kind": {
+          "$ref": "#/$defs/OutputKind"
+        },
+        "granularity": {
+          "$ref": "#/$defs/Granularity"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial-allowed"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseSelection": {
+          "$ref": "#/$defs/Selection"
+        },
+        "audioFormat": {
+          "$ref": "#/$defs/AudioFormat"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "priority",
+        "kind",
+        "granularity",
+        "coverage"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "audio"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "audioFormat"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "audioFormat"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "description": "A separately addressable requested result. Optional baseSelection binds an existing intended part/Voice in the Request baseContext; new parts are identified by this requirement ID until concrete output exists. Complete refers to the declared intended target universe, not perfect recognition or isolated waveforms."
+    },
+    "EditRequirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "outputRequirementId": {
+          "$ref": "#/$defs/Id"
+        },
+        "action": {
+          "$ref": "#/$defs/EditAction"
+        },
+        "method": {
+          "enum": [
+            "public-dsp",
+            "engine-resynthesis",
+            "either"
+          ]
+        },
+        "materialDomain": {
+          "$ref": "#/$defs/MaterialDomain"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial-allowed"
+          ]
+        },
+        "featureId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "featureVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "priority",
+        "outputRequirementId",
+        "action",
+        "method",
+        "materialDomain",
+        "coverage"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "engine-operation"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "featureId",
+              "featureVersion"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "featureId"
+                  ]
+                },
+                {
+                  "required": [
+                    "featureVersion"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "note-insert",
+                  "note-delete",
+                  "lyrics-replace",
+                  "phoneme-replace",
+                  "expression-change",
+                  "regenerate"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "engine-resynthesis",
+                  "either"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "description": "Requested post-generation edit capability. Pitch/lyric labels alone never satisfy it. Insert/delete/lyrics/phoneme/regenerate operations require a suitable generative processor, not a newly defined universal DSP operation."
+    },
+    "Continuity": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "voice",
+            "instrument",
+            "performance"
+          ]
+        },
+        "strategy": {
+          "enum": [
+            "same-engine-identity",
+            "reference-conditioned"
+          ]
+        },
+        "engineId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engineVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identityToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stateResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "minItems": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "strategy"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "same-engine-identity"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "required": [
+              "engineId",
+              "engineVersion"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "identityToken"
+                ]
+              },
+              {
+                "required": [
+                  "stateResourceIds"
+                ]
+              }
+            ]
+          },
+          "else": {
+            "required": [
+              "references"
+            ]
+          }
+        }
+      ],
+      "description": "Frozen continuity inputs. An engine-scoped identity or state is not a universal speaker/timbre identity or a perceptual equality guarantee."
+    },
+    "Constraint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "kind": {
+          "$ref": "#/$defs/ConstraintKind"
+        },
+        "criterion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit acceptance criterion; prompt sentiment is not a substitute."
+        },
+        "selection": {
+          "$ref": "#/$defs/Selection"
+        },
+        "aspects": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "all",
+              "pitch",
+              "timing",
+              "lyrics",
+              "phonemes",
+              "audio-bytes",
+              "routing",
+              "score-data",
+              "expression"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "comparison": {
+          "enum": [
+            "byte-identical",
+            "json-value-equal",
+            "declared-tolerance",
+            "human-approval"
+          ]
+        },
+        "referenceSelections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "minItems": 1
+        },
+        "continuity": {
+          "$ref": "#/$defs/Continuity"
+        },
+        "join": {
+          "enum": [
+            "hard",
+            "crossfade",
+            "engine-contextual"
+          ]
+        },
+        "parametersResourceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "featureId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "featureVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator": {
+          "enum": [
+            "producer",
+            "host",
+            "human"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "priority",
+        "kind",
+        "criterion"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "preserve"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "selection",
+              "aspects",
+              "comparison"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "musical-context"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "referenceSelections"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "continuity"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "continuity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "boundary"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "selection",
+              "join"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "custom"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "featureId",
+              "featureVersion",
+              "parametersResourceId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "comparison": {
+                "const": "declared-tolerance"
+              }
+            },
+            "required": [
+              "comparison"
+            ]
+          },
+          "then": {
+            "required": [
+              "parametersResourceId"
+            ]
+          }
+        }
+      ],
+      "description": "Required unmet/unknown criteria block ordinary acceptance. Tolerances and custom semantics are explicit resource data; unknown required private features cannot silently pass."
+    },
+    "ReproducibilityRequest": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "stored-output",
+            "same-engine-best-effort",
+            "same-engine-deterministic"
+          ]
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque engine-defined seed text; not a cross-engine random sequence."
+        },
+        "parametersResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "environmentResourceId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false,
+      "description": "A requested reproducibility contract. Same-engine-deterministic requires the exact identified implementation/environment and an honest result assessment; a seed is insufficient by itself."
+    },
+    "Request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "baseContextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation"
+        },
+        "outputMode": {
+          "$ref": "#/$defs/OutputMode"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "prompt": {
+          "$ref": "#/$defs/Prompt"
+        },
+        "conditioning": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Conditioning"
+          },
+          "minItems": 0
+        },
+        "outputRequirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputRequirement"
+          },
+          "minItems": 1
+        },
+        "editRequirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EditRequirement"
+          },
+          "minItems": 0
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Constraint"
+          },
+          "minItems": 0
+        },
+        "candidateCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "engineCapabilityId": {
+          "$ref": "#/$defs/Id"
+        },
+        "offerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "reproducibility": {
+          "$ref": "#/$defs/ReproducibilityRequest"
+        },
+        "supersedesRequestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "baseContextId",
+        "operation",
+        "outputMode",
+        "scope",
+        "prompt",
+        "conditioning",
+        "outputRequirements",
+        "editRequirements",
+        "constraints",
+        "candidateCount"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "engineCapabilityId": [
+          "offerId"
+        ],
+        "offerId": [
+          "engineCapabilityId"
+        ]
+      },
+      "description": "Immutable generation contract. Requirement IDs are unique across all three requirement collections within a Request. A changed scope, base, hard constraint or generation instruction creates a new Request ID.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outputMode": {
+                "const": "audio"
+              }
+            },
+            "required": [
+              "outputMode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outputRequirements": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "audio"
+                          ]
+                        },
+                        "priority": {
+                          "const": "required"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "priority"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "contains": {
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "core-notes",
+                              "score-data",
+                              "notation",
+                              "lyrics",
+                              "phonemes"
+                            ]
+                          },
+                          "priority": {
+                            "const": "required"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "priority"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outputMode": {
+                "const": "symbolic"
+              }
+            },
+            "required": [
+              "outputMode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outputRequirements": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "core-notes",
+                            "score-data",
+                            "notation",
+                            "lyrics",
+                            "phonemes"
+                          ]
+                        },
+                        "priority": {
+                          "const": "required"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "priority"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "contains": {
+                        "properties": {
+                          "kind": {
+                            "enum": [
+                              "audio"
+                            ]
+                          },
+                          "priority": {
+                            "const": "required"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "priority"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outputMode": {
+                "const": "hybrid"
+              }
+            },
+            "required": [
+              "outputMode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outputRequirements": {
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "audio"
+                          ]
+                        },
+                        "priority": {
+                          "const": "required"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "priority"
+                      ]
+                    }
+                  },
+                  {
+                    "contains": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "core-notes",
+                            "score-data",
+                            "notation",
+                            "lyrics",
+                            "phonemes"
+                          ]
+                        },
+                        "priority": {
+                          "const": "required"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "priority"
+                      ]
+                    }
+                  },
+                  {
+                    "contains": {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "alignment"
+                          ]
+                        },
+                        "priority": {
+                          "const": "required"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "priority"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EngineIdentity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelSha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "configurationResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "environmentResourceId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "modelVersion": [
+          "modelId"
+        ],
+        "modelSha256": [
+          "modelId"
+        ]
+      },
+      "description": "Identifies a generator implementation and optional exact model/configuration, not a claim that code or model weights are included or executable."
+    },
+    "EngineEditSupport": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/EditAction"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EditMethod"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "granularities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Granularity"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "featureId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "featureVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "action",
+        "methods",
+        "granularities",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "engine-operation"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "featureId",
+              "featureVersion"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "featureId"
+                  ]
+                },
+                {
+                  "required": [
+                    "featureVersion"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "note-insert",
+                  "note-delete",
+                  "lyrics-replace",
+                  "phoneme-replace",
+                  "expression-change",
+                  "regenerate"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "methods": {
+                "items": {
+                  "const": "engine-resynthesis"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EngineOffer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Operation"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "outputModes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputMode"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "materialDomains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialDomain"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "conditioningKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConditioningKind"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "outputKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputKind"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "granularities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Granularity"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "editSupport": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EngineEditSupport"
+          },
+          "minItems": 0
+        },
+        "constraintKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintKind"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "audioFormats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AudioFormat"
+          },
+          "minItems": 0
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "maxCandidateCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "maxDurationSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "operations",
+        "outputModes",
+        "materialDomains",
+        "conditioningKinds",
+        "outputKinds",
+        "granularities",
+        "editSupport",
+        "constraintKinds",
+        "audioFormats",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "description": "A capability row with explicitly supported combinations. Publish separate rows for combinations having different limitations; lists across different offers cannot be combined into an invented capability.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outputKinds": {
+                "contains": {
+                  "const": "audio"
+                }
+              }
+            },
+            "required": [
+              "outputKinds"
+            ]
+          },
+          "then": {
+            "properties": {
+              "audioFormats": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EngineCapability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "engine": {
+          "$ref": "#/$defs/EngineIdentity"
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EngineOffer"
+          },
+          "minItems": 1
+        },
+        "declarationBasis": {
+          "enum": [
+            "self-declared",
+            "authored-fixture"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "engine",
+        "offers",
+        "declarationBasis"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable capability snapshot. Authored-fixture is an illustrative record, never evidence of a running engine or measured quality."
+    },
+    "CoverageGap": {
+      "type": "object",
+      "properties": {
+        "selection": {
+          "$ref": "#/$defs/Selection"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "selection",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "Coverage": {
+      "type": "object",
+      "properties": {
+        "granularity": {
+          "$ref": "#/$defs/Granularity"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "universe": {
+          "$ref": "#/$defs/Selection"
+        },
+        "covered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "minItems": 0
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CoverageGap"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "granularity",
+        "status",
+        "universe",
+        "covered",
+        "gaps"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "gaps": {
+                "maxItems": 0
+              },
+              "covered": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "Explicit target universe, represented members and gaps. Complete requires all actual members covered and no gaps; schema shape alone cannot establish that claim."
+    },
+    "CandidateOutput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "requirementId": {
+          "$ref": "#/$defs/Id"
+        },
+        "selection": {
+          "$ref": "#/$defs/Selection"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "requirementId",
+        "selection",
+        "coverage"
+      ],
+      "additionalProperties": false,
+      "description": "References actual native data in the Candidate outputContext. Audio means real Production assets/regions; symbolic information does not imply acoustic separation."
+    },
+    "Assessment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "requirementId": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "enum": [
+            "met",
+            "unmet",
+            "unknown",
+            "not-applicable"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "structural-inspection",
+            "producer-assertion",
+            "signal-measurement",
+            "human-decision",
+            "authored-fixture",
+            "not-evaluated"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceResourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "affectedSelection": {
+          "$ref": "#/$defs/Selection"
+        }
+      },
+      "required": [
+        "id",
+        "requirementId",
+        "status",
+        "basis",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "not-evaluated"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "const": "signal-measurement"
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidenceResourceIds"
+            ],
+            "properties": {
+              "evidenceResourceIds": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "One honest result for a requested output/edit/constraint. Authored-fixture records are illustrative expected states, not performed verification. Unknown is never treated as met."
+    },
+    "EditEvidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "public-representations",
+            "engine-state",
+            "inferred-alignment",
+            "none"
+          ]
+        },
+        "selection": {
+          "$ref": "#/$defs/Selection"
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "engineCapabilityId": {
+          "$ref": "#/$defs/Id"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "public-representations"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "selection"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "engine-state"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "engineCapabilityId",
+              "resourceIds"
+            ],
+            "properties": {
+              "resourceIds": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "inferred-alignment"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "selection"
+            ]
+          }
+        }
+      ],
+      "description": "Evidence establishes actual dependencies and their limits. Engine-state identifies compatible-consumer requirements; inferred-alignment is not independent waveform evidence."
+    },
+    "EditabilityClaim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "requirementId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outputId": {
+          "$ref": "#/$defs/Id"
+        },
+        "action": {
+          "$ref": "#/$defs/EditAction"
+        },
+        "method": {
+          "enum": [
+            "public-dsp",
+            "engine-resynthesis",
+            "analysis-only",
+            "unsupported"
+          ]
+        },
+        "materialDomain": {
+          "$ref": "#/$defs/MaterialDomain"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "targets": {
+          "$ref": "#/$defs/Selection"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EditEvidence"
+        },
+        "featureId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "featureVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "requirementId",
+        "outputId",
+        "action",
+        "method",
+        "materialDomain",
+        "availability",
+        "targets",
+        "coverage",
+        "evidence",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "engine-operation"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "featureId",
+              "featureVersion"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "featureId"
+                  ]
+                },
+                {
+                  "required": [
+                    "featureVersion"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "analysis-only"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "availability": {
+                "const": "unknown"
+              },
+              "evidence": {
+                "properties": {
+                  "kind": {
+                    "const": "inferred-alignment"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "unsupported"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "availability": {
+                "const": "unavailable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "available"
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "public-dsp",
+                  "engine-resynthesis"
+                ]
+              },
+              "evidence": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "public-representations",
+                      "engine-state"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "note-insert",
+                  "note-delete",
+                  "lyrics-replace",
+                  "phoneme-replace",
+                  "expression-change",
+                  "regenerate"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "engine-resynthesis",
+                  "analysis-only",
+                  "unsupported"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "public-dsp"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "properties": {
+                  "kind": {
+                    "const": "public-representations"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "engine-resynthesis"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "required": [
+                  "engineCapabilityId"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "description": "A scoped post-generation editability claim. Availability never follows solely from pitch labels, a WAV file, declared generation success or a generic engine name."
+    },
+    "CandidateOrigin": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "engine-output",
+            "authored-fixture"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "description"
+      ],
+      "additionalProperties": false,
+      "description": "Authored-fixture explicitly marks hand-authored example outcomes. It must not be presented as an actual AI-generated vocal or measured engine execution."
+    },
+    "ContinuityResult": {
+      "type": "object",
+      "properties": {
+        "constraintId": {
+          "$ref": "#/$defs/Id"
+        },
+        "continuity": {
+          "$ref": "#/$defs/Continuity"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "constraintId",
+        "continuity",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "description": "Reports the actual retained/returned continuity handle. It does not replace the matching Assessment or prove perceived voice equality."
+    },
+    "Candidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "engineCapabilityId": {
+          "$ref": "#/$defs/Id"
+        },
+        "offerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "baseContextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outputContextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin": {
+          "$ref": "#/$defs/CandidateOrigin"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CandidateOutput"
+          },
+          "minItems": 0
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Assessment"
+          },
+          "minItems": 0
+        },
+        "editabilityClaims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EditabilityClaim"
+          },
+          "minItems": 0
+        },
+        "continuityResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContinuityResult"
+          },
+          "minItems": 0
+        },
+        "reproducibility": {
+          "enum": [
+            "stored-output-only",
+            "same-engine-asserted",
+            "unspecified"
+          ]
+        },
+        "supersedesCandidateId": {
+          "$ref": "#/$defs/Id"
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "requestId",
+        "engineCapabilityId",
+        "offerId",
+        "baseContextId",
+        "outputContextId",
+        "origin",
+        "outputs",
+        "assessments",
+        "editabilityClaims"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable staged complete project state. Candidate receipt, job success, requirement acceptance and host adoption are separate facts. Partial results remain representable without relabeling missing requirements as met."
+    },
+    "Adoption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "candidateId": {
+          "$ref": "#/$defs/Id"
+        },
+        "baseContextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "decision": {
+          "enum": [
+            "applied",
+            "rejected"
+          ]
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Host/user identity label; not a credential or permission grant."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resultContextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "policy": {
+          "enum": [
+            "requirements-satisfied",
+            "explicit-override"
+          ]
+        },
+        "overriddenRequirementIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "requestId",
+        "candidateId",
+        "baseContextId",
+        "decision",
+        "actor",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "applied"
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "then": {
+            "required": [
+              "resultContextId",
+              "policy"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "resultContextId"
+                  ]
+                },
+                {
+                  "required": [
+                    "policy"
+                  ]
+                },
+                {
+                  "required": [
+                    "overriddenRequirementIds"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "policy": {
+                "const": "explicit-override"
+              }
+            },
+            "required": [
+              "policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "overriddenRequirementIds"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "policy": {
+                "const": "requirements-satisfied"
+              }
+            },
+            "required": [
+              "policy"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "overriddenRequirementIds"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Immutable host decision. Applied is an atomic exact-base transaction; rejection leaves current state unchanged. Explicit override preserves failed assessments and cannot override structural integrity, stale-base protection or actual editability limits."
+    }
+  }
+}

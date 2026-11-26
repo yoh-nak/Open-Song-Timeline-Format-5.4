@@ -1,0 +1,1324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yoh-nak.github.io/ostf/schema/ostf-portable-dsp-1.0.schema.json",
+  "title": "OSTF Portable DSP Profile 1.0.0",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "const": "OSTF-Portable-DSP"
+    },
+    "profileVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "$ref": "#/$defs/Id"
+    },
+    "score": {
+      "$ref": "ostf-production-session-0.7.schema.json#/$defs/score"
+    },
+    "productionSha256": {
+      "$ref": "#/$defs/Sha256"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Resource"
+      },
+      "minItems": 0
+    },
+    "graphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Graph"
+      },
+      "minItems": 0
+    },
+    "renderAlternatives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RenderAlternative"
+      },
+      "minItems": 0
+    },
+    "extensions": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "profile",
+    "profileVersion",
+    "id",
+    "score",
+    "resources",
+    "graphs"
+  ],
+  "additionalProperties": false,
+  "description": "Optional OSTF5.4 native DSP companion. Exact signal semantics are specified in PORTABLE_DSP.md. productionSha256 is required whenever Production devices/assets/regions are referenced; resource hashes do not authorize execution.",
+  "$defs": {
+    "Id": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "Sha256": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+    },
+    "Frames": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Channels": {
+      "enum": [
+        1,
+        2
+      ],
+      "description": "Native mono/stereo channel count. A frame contains one value per channel."
+    },
+    "Resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "coefficients",
+            "state",
+            "evidence",
+            "other"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "uri",
+        "sha256",
+        "byteLength",
+        "mediaType"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable nonaudio bytes, bound by Manifest dspResource. State/evidence are preservation data, not automatic execution or checkpoint import. Audio sources belong to Production assets."
+    },
+    "InputPort": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "binding": {
+          "enum": [
+            "main",
+            "sidechain",
+            "noteGate",
+            "noteFrequencyHz",
+            "noteVelocity"
+          ]
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "binding",
+        "channels",
+        "required"
+      ],
+      "additionalProperties": false,
+      "description": "main/sidechain carry audio. The three note controls are scalar (channels=1). A missing optional sidechain is zero. Other required sources cannot be fabricated.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "enum": [
+                  "noteGate",
+                  "noteFrequencyHz",
+                  "noteVelocity"
+                ]
+              }
+            },
+            "required": [
+              "binding"
+            ]
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "const": 1
+              },
+              "required": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SourceEndpoint": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "input",
+            "node"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "An input port or a node output in this graph. Every node has one output."
+    },
+    "TargetEndpoint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "node"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "port": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "port"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "output"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Connection": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/SourceEndpoint"
+        },
+        "to": {
+          "$ref": "#/$defs/TargetEndpoint"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "One typed edge. No implicit sum, audio/control conversion, resampling or channel conversion."
+    },
+    "Parameter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/Id"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "scale": {
+          "enum": [
+            "linear",
+            "logarithmic"
+          ]
+        },
+        "quantization": {
+          "enum": [
+            "continuous",
+            "nearest-integer"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "nodeId",
+        "field",
+        "minimum",
+        "maximum",
+        "scale",
+        "quantization"
+      ],
+      "additionalProperties": false,
+      "description": "Explicit mapping from the inherited normalized device parameter value to one permitted node scalar field. The authored node field is the baseline before the first automation point. Field eligibility, units and bounds are normative."
+    },
+    "VoicePolicy": {
+      "type": "object",
+      "properties": {
+        "allocation": {
+          "const": "per-note-oldest-steal"
+        },
+        "maxVoices": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "releaseFrames": {
+          "$ref": "#/$defs/Frames"
+        },
+        "steal": {
+          "const": "immediate"
+        }
+      },
+      "required": [
+        "allocation",
+        "maxVoices",
+        "releaseFrames",
+        "steal"
+      ],
+      "additionalProperties": false,
+      "description": "Instrument graphs instantiate one independent graph per concrete note; sum stable voice order, release for the declared number of frames, and steal oldest instance deterministically."
+    },
+    "Kernel": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "inline"
+            },
+            "coefficients": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "maxItems": 262144
+            }
+          },
+          "required": [
+            "kind",
+            "coefficients"
+          ],
+          "additionalProperties": false,
+          "description": "One real FIR kernel, shared by all channels; ascending lag order."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "resource"
+            },
+            "resourceId": {
+              "$ref": "#/$defs/Id"
+            },
+            "coefficientCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 262144
+            }
+          },
+          "required": [
+            "kind",
+            "resourceId",
+            "coefficientCount"
+          ],
+          "additionalProperties": false,
+          "description": "Exactly coefficientCount little-endian IEEE binary64 finite coefficients; byteLength=8*count; no header."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "audioAsset"
+            },
+            "assetId": {
+              "$ref": "#/$defs/Id"
+            },
+            "startFrame": {
+              "$ref": "#/$defs/Frames"
+            },
+            "frameCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 262144
+            },
+            "channelMapping": {
+              "enum": [
+                "mono-shared",
+                "parallel"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "assetId",
+            "startFrame",
+            "frameCount",
+            "channelMapping"
+          ],
+          "additionalProperties": false,
+          "description": "Exact Production audioSource range used as an impulse response at graph sample rate. No normalization, resampling or cross-channel convolution is implicit."
+        }
+      ]
+    },
+    "ConstantNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "constant"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "Scalar control output equal to value."
+    },
+    "GainNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "gain"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "gain": {
+          "type": "number",
+          "minimum": -64,
+          "maximum": 64
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "gain"
+      ],
+      "additionalProperties": false,
+      "description": "Audio in; optional scalar factor defaults to 1. Output=(in*gain)*factor, per channel."
+    },
+    "MixNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "mix"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "inputCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "gains": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -64,
+            "maximum": 64
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "inputCount",
+        "gains"
+      ],
+      "additionalProperties": false,
+      "description": "Audio in0..in(inputCount-1). Sum each input multiplied by the corresponding gain, in ascending input order."
+    },
+    "MatrixNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "matrix"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "inputChannels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "coefficients": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -64,
+              "maximum": 64
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "inputChannels",
+        "coefficients"
+      ],
+      "additionalProperties": false,
+      "description": "Audio in with inputChannels; coefficient rows equal output channels, columns equal inputChannels. Sum ascending columns."
+    },
+    "BiquadNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "biquad"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "b0": {
+          "type": "number"
+        },
+        "b1": {
+          "type": "number"
+        },
+        "b2": {
+          "type": "number"
+        },
+        "a1": {
+          "type": "number"
+        },
+        "a2": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "b0",
+        "b1",
+        "b2",
+        "a1",
+        "a2"
+      ],
+      "additionalProperties": false,
+      "description": "Direct Form I with a0=1, zero history and the specified scalar evaluation order. Denominator must be strictly stable. Coefficients are immutable for an invocation."
+    },
+    "DelayNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "delay"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "delayFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "delayFrames"
+      ],
+      "additionalProperties": false,
+      "description": "Causal integer-frame delay, initially zero. Read its old buffer before graph evaluation and commit its input after evaluation; cuts instantaneous dependency cycles."
+    },
+    "CompressorNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "compressor"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "thresholdDb": {
+          "type": "number",
+          "minimum": -120,
+          "maximum": 24
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "kneeDb": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 48
+        },
+        "attackFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "releaseFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "makeupDb": {
+          "type": "number",
+          "minimum": -120,
+          "maximum": 24
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "thresholdDb",
+        "ratio",
+        "kneeDb",
+        "attackFrames",
+        "releaseFrames",
+        "makeupDb"
+      ],
+      "additionalProperties": false,
+      "description": "Linked peak detector, amplitude-domain attack/release smoothing and the exact soft-knee transfer in PORTABLE_DSP.md. Optional detector audio defaults to in."
+    },
+    "LimiterNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "limiter"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "ceilingDb": {
+          "type": "number",
+          "minimum": -120,
+          "maximum": 0
+        },
+        "lookaheadFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "releaseFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "ceilingDb",
+        "lookaheadFrames",
+        "releaseFrames"
+      ],
+      "additionalProperties": false,
+      "description": "Linked sample-peak limiter with explicit lookahead delay and release smoothing. It does not claim true-peak limiting."
+    },
+    "FirNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "fir"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "kernel": {
+          "$ref": "#/$defs/Kernel"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "kernel"
+      ],
+      "additionalProperties": false,
+      "description": "Direct mathematical FIR convolution with zero prehistory, defined ascending-lag accumulation, and a specified immutable kernel."
+    },
+    "SaturatorNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "saturator"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "algorithm": {
+          "enum": [
+            "hard-clip",
+            "tanh"
+          ]
+        },
+        "drive": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "ceiling": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 16
+        },
+        "mix": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "algorithm",
+        "drive",
+        "ceiling",
+        "mix"
+      ],
+      "additionalProperties": false,
+      "description": "Independent-channel clipping or hyperbolic-tangent waveshaping, with exact dry/wet formula. No oversampling or antialiasing is implied."
+    },
+    "OscillatorNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "oscillator"
+        },
+        "signalKind": {
+          "enum": [
+            "audio",
+            "control"
+          ]
+        },
+        "waveform": {
+          "enum": [
+            "sine",
+            "saw",
+            "triangle",
+            "square"
+          ]
+        },
+        "frequencyHz": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 384000
+        },
+        "initialPhase": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "amplitude": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "offset": {
+          "type": "number",
+          "minimum": -16,
+          "maximum": 16
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "signalKind",
+        "waveform",
+        "frequencyHz",
+        "initialPhase",
+        "amplitude",
+        "offset"
+      ],
+      "additionalProperties": false,
+      "description": "Mono audio or scalar control oscillator. Optional scalar frequency input overrides frequencyHz. Phase advances after producing each sample; frequency must remain <=sampleRateHz/2."
+    },
+    "SamplePlayerNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "samplePlayer"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Id"
+        },
+        "startFrame": {
+          "$ref": "#/$defs/Frames"
+        },
+        "frameCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "mode": {
+          "enum": [
+            "one-shot",
+            "gate-loop"
+          ]
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "loopStartFrame": {
+          "$ref": "#/$defs/Frames"
+        },
+        "loopEndFrame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels",
+        "assetId",
+        "startFrame",
+        "frameCount",
+        "mode",
+        "rate"
+      ],
+      "additionalProperties": false,
+      "description": "Production audioSource playback with scalar gate, optional rate, and specified linear interpolation. Loop positions are absolute source frames. Audio source sample rate must equal graph rate.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "gate-loop"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "loopStartFrame",
+              "loopEndFrame"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "loopStartFrame"
+                  ]
+                },
+                {
+                  "required": [
+                    "loopEndFrame"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "EnvelopeNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "envelope"
+        },
+        "attackFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "decayFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "sustain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "releaseFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "attackFrames",
+        "decayFrames",
+        "sustain",
+        "releaseFrames"
+      ],
+      "additionalProperties": false,
+      "description": "Scalar linear ADSR driven by scalar gate>0. Exact first-frame, zero-duration and retrigger behavior are specified."
+    },
+    "MultiplyNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "multiply"
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "channels"
+      ],
+      "additionalProperties": false,
+      "description": "Audio a multiplied by audio b, independently for each channel."
+    },
+    "ControlMultiplyNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "controlMultiply"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "Scalar control a multiplied by scalar control b."
+    },
+    "NoteEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "startFrame": {
+          "$ref": "#/$defs/Frames"
+        },
+        "durationFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "frequencyHz": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 384000
+        },
+        "velocity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/EntityRef"
+        }
+      },
+      "required": [
+        "id",
+        "startFrame",
+        "durationFrames",
+        "frequencyHz",
+        "velocity"
+      ],
+      "additionalProperties": false,
+      "description": "Complete realized note gate. Frequency is fixed for this input subset. Optional source identity is provenance, not a request to infer omitted performance data."
+    },
+    "NoteEventSequence": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "OSTF-DSP-Note-Events"
+        },
+        "version": {
+          "const": "1.0.0"
+        },
+        "sampleRateHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 768000
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NoteEvent"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "format",
+        "version",
+        "sampleRateHz",
+        "events"
+      ],
+      "additionalProperties": false,
+      "description": "Language-neutral realized input DTO; may be retained as a Reproducibility artifact. Not a replacement Score or MIDI document."
+    },
+    "AlternativeCoverage": {
+      "type": "object",
+      "properties": {
+        "sourceChannelId": {
+          "$ref": "#/$defs/Id"
+        },
+        "startTick": {
+          "$ref": "#/$defs/Frames"
+        },
+        "durationTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "sourceChannelId",
+        "startTick",
+        "durationTicks"
+      ],
+      "additionalProperties": false,
+      "description": "Half-open source-score Tick scope, not DSP sample frames."
+    },
+    "RenderAlternative": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "deviceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "graphId": {
+          "$ref": "#/$defs/Id"
+        },
+        "audioAssetId": {
+          "$ref": "#/$defs/Id"
+        },
+        "regionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "coverage": {
+          "$ref": "#/$defs/AlternativeCoverage"
+        },
+        "relationship": {
+          "enum": [
+            "unassessed",
+            "approximation"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "author-declaration",
+            "authored-fixture"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "deviceId",
+        "graphId",
+        "audioAssetId",
+        "regionIds",
+        "coverage",
+        "relationship",
+        "basis",
+        "description"
+      ],
+      "additionalProperties": false,
+      "description": "An informational alternative using existing Production audioSource/regions. It never selects playback or proves equivalence. Observed reproduction evidence belongs in Reproducibility and can refer to this document/graph without reciprocal digest dependencies."
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ConstantNode"
+        },
+        {
+          "$ref": "#/$defs/GainNode"
+        },
+        {
+          "$ref": "#/$defs/MixNode"
+        },
+        {
+          "$ref": "#/$defs/MatrixNode"
+        },
+        {
+          "$ref": "#/$defs/BiquadNode"
+        },
+        {
+          "$ref": "#/$defs/DelayNode"
+        },
+        {
+          "$ref": "#/$defs/CompressorNode"
+        },
+        {
+          "$ref": "#/$defs/LimiterNode"
+        },
+        {
+          "$ref": "#/$defs/FirNode"
+        },
+        {
+          "$ref": "#/$defs/SaturatorNode"
+        },
+        {
+          "$ref": "#/$defs/OscillatorNode"
+        },
+        {
+          "$ref": "#/$defs/SamplePlayerNode"
+        },
+        {
+          "$ref": "#/$defs/EnvelopeNode"
+        },
+        {
+          "$ref": "#/$defs/MultiplyNode"
+        },
+        {
+          "$ref": "#/$defs/ControlMultiplyNode"
+        }
+      ],
+      "description": "Fifteen fully specified primitives. Additional algorithms require another explicit profile/version and are not silently rendered as these primitives."
+    },
+    "Graph": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "instrument",
+            "effect",
+            "utility"
+          ]
+        },
+        "sampleRateHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 768000
+        },
+        "channels": {
+          "$ref": "#/$defs/Channels"
+        },
+        "arithmetic": {
+          "const": "float64-ordered"
+        },
+        "initialization": {
+          "const": "node-defined-reset"
+        },
+        "compensationFrames": {
+          "$ref": "#/$defs/Frames"
+        },
+        "tailFrames": {
+          "$ref": "#/$defs/Frames"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputPort"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "minItems": 1
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Connection"
+          },
+          "minItems": 1
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "minItems": 0
+        },
+        "voicePolicy": {
+          "$ref": "#/$defs/VoicePolicy"
+        },
+        "description": {
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "sampleRateHz",
+        "channels",
+        "arithmetic",
+        "initialization",
+        "compensationFrames",
+        "tailFrames",
+        "inputs",
+        "nodes",
+        "connections",
+        "parameters"
+      ],
+      "additionalProperties": false,
+      "description": "One audio output with declared channel count. All local IDs/ports, required inputs, typed edges, cycles, parameter ownership, frame bounds and numerical domains obey the normative prose.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "instrument"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "required": [
+              "voicePolicy"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "voicePolicy"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

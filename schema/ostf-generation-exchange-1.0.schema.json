@@ -1,0 +1,1042 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yoh-nak.github.io/ostf/schema/ostf-generation-exchange-1.0.schema.json",
+  "title": "OSTF Generation Exchange Protocol 1.0.0",
+  "description": "Transport-neutral frozen generative request and candidate delivery for OSTF 5.3.0. Structural declarations do not implement a service, prove rendering quality, or grant host adoption authority.",
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "const": "OSTF-Generation-Exchange"
+    },
+    "protocolVersion": {
+      "const": "1.0.0"
+    },
+    "messageId": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "operation": {
+      "enum": [
+        "capabilitiesRequest",
+        "capabilitiesResponse",
+        "submit",
+        "submission",
+        "statusRequest",
+        "jobState",
+        "cancel",
+        "cancellation",
+        "candidate",
+        "diagnostic"
+      ]
+    },
+    "inReplyTo": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "extensions": {
+      "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+    }
+  },
+  "required": [
+    "protocol",
+    "protocolVersion",
+    "messageId",
+    "operation",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ProjectArtifact": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An inert artifact locator resolved only by an independently authorized transport binding; it does not authorize a network request or code execution."
+        },
+        "sha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "mediaType": {
+          "const": "application/vnd.ostf-project+zip"
+        }
+      },
+      "required": [
+        "uri",
+        "sha256",
+        "byteLength",
+        "mediaType"
+      ],
+      "additionalProperties": false,
+      "description": "Exact bytes of a complete self-contained OSTFP bundle. Never the message's own enclosing archive."
+    },
+    "Diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "STRUCTURE_INVALID",
+            "FAMILY_UNSUPPORTED",
+            "CAPABILITY_UNSUPPORTED",
+            "RESOURCE_UNAVAILABLE",
+            "RESOURCE_HASH_MISMATCH",
+            "CONTEXT_MISMATCH",
+            "REQUEST_ID_CONFLICT",
+            "IDEMPOTENCY_CONFLICT",
+            "IDEMPOTENCY_EXPIRED",
+            "SERVICE_STATE_LOST",
+            "JOB_UNKNOWN",
+            "JOB_OWNERSHIP_MISMATCH",
+            "SEQUENCE_CONFLICT",
+            "STATE_CONFLICT",
+            "LIMIT_EXCEEDED",
+            "INTERNAL_ERROR",
+            "AUTHORIZATION_REQUIRED",
+            "CANCEL_DENIED",
+            "CONTRACT_UNMET"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirementIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "resourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "code",
+        "severity"
+      ],
+      "additionalProperties": false
+    },
+    "Progress": {
+      "type": "object",
+      "properties": {
+        "phaseId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "completedUnits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalUnits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "enum": [
+            "work",
+            "frames",
+            "candidates"
+          ]
+        }
+      },
+      "required": [
+        "phaseId",
+        "completedUnits",
+        "totalUnits",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "Declared work progress within one phase. completedUnits <= totalUnits. Not a musical-quality score or a completion-time guarantee."
+    },
+    "JobSnapshot": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "cancellationRequested": {
+          "type": "boolean"
+        },
+        "candidateIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "progress": {
+          "$ref": "#/$defs/Progress"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "jobId",
+        "requestId",
+        "requestSha256",
+        "sequence",
+        "state",
+        "cancellationRequested",
+        "candidateIds"
+      ],
+      "additionalProperties": false,
+      "description": "Complete provider-authoritative state at one per-job sequence. A terminal state is immutable; succeeded means work completed, not requirements accepted or a project adopted.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sequence": {
+                "const": 0
+              }
+            },
+            "required": [
+              "sequence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "const": "queued"
+              },
+              "cancellationRequested": {
+                "const": false
+              },
+              "candidateIds": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sequence": {
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "diagnostics"
+            ],
+            "properties": {
+              "diagnostics": {
+                "minItems": 1,
+                "contains": {
+                  "properties": {
+                    "severity": {
+                      "const": "error"
+                    }
+                  },
+                  "required": [
+                    "severity"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "properties": {
+        "operations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "generate",
+              "regenerate",
+              "continue",
+              "insert",
+              "delete",
+              "transform"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "outputModes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "audio",
+              "symbolic",
+              "hybrid"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "knownCapabilityIds": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "CapabilitiesResponse": {
+      "type": "object",
+      "properties": {
+        "coverage": {
+          "enum": [
+            "complete",
+            "filtered"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-generative-music-1.0.schema.json#/$defs/EngineCapability"
+          },
+          "minItems": 0
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "ostf-generative-music-1.0.schema.json#/$defs/Resource"
+          },
+          "minItems": 0
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "coverage",
+        "capabilities",
+        "resources"
+      ],
+      "additionalProperties": false
+    },
+    "Submit": {
+      "type": "object",
+      "properties": {
+        "idempotencyKey": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "request": {
+          "$ref": "ostf-generative-music-1.0.schema.json#/$defs/Request",
+          "required": [
+            "engineCapabilityId",
+            "offerId"
+          ]
+        },
+        "requestBytesBase64": {
+          "type": "string",
+          "minLength": 4,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "description": "Padded standard Base64 of the exact BOM-free UTF-8 standalone Request JSON bytes. No whitespace or URL-safe alphabet. No digest is inserted into the hashed Request itself."
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "requestByteLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "requestProject": {
+          "$ref": "#/$defs/ProjectArtifact"
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "idempotencyKey",
+        "request",
+        "requestBytesBase64",
+        "requestSha256",
+        "requestByteLength",
+        "requestProject"
+      ],
+      "additionalProperties": false,
+      "description": "Frozen Request and full dependency closure. Decoded bytes must parse to the same JSON value as request; the requestProject companion must contain that same Request. Reformatting changes the byte pin."
+    },
+    "Submission": {
+      "type": "object",
+      "properties": {
+        "disposition": {
+          "enum": [
+            "accepted",
+            "replayed",
+            "rejected"
+          ]
+        },
+        "job": {
+          "$ref": "#/$defs/JobSnapshot"
+        },
+        "engineCapability": {
+          "$ref": "ostf-generative-music-1.0.schema.json#/$defs/EngineCapability"
+        },
+        "offerId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "disposition"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "enum": [
+                  "accepted",
+                  "replayed"
+                ]
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "job",
+              "engineCapability",
+              "offerId"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "requestId"
+                  ]
+                },
+                {
+                  "required": [
+                    "requestSha256"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "accepted"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "job": {
+                "properties": {
+                  "sequence": {
+                    "const": 0
+                  },
+                  "state": {
+                    "const": "queued"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "rejected"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "requestId",
+              "requestSha256",
+              "diagnostics"
+            ],
+            "properties": {
+              "diagnostics": {
+                "minItems": 1
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "job"
+                  ]
+                },
+                {
+                  "required": [
+                    "engineCapability"
+                  ]
+                },
+                {
+                  "required": [
+                    "offerId"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "StatusRequest": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "afterSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "jobId",
+        "requestSha256"
+      ],
+      "additionalProperties": false
+    },
+    "Cancel": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "jobId",
+        "requestSha256"
+      ],
+      "additionalProperties": false
+    },
+    "Cancellation": {
+      "type": "object",
+      "properties": {
+        "disposition": {
+          "enum": [
+            "requested",
+            "already-terminal",
+            "denied"
+          ]
+        },
+        "job": {
+          "$ref": "#/$defs/JobSnapshot"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 0
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "disposition",
+        "job"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "requested"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "job": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "queued",
+                      "running"
+                    ]
+                  },
+                  "cancellationRequested": {
+                    "const": true
+                  },
+                  "sequence": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "already-terminal"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "job": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "denied"
+              }
+            },
+            "required": [
+              "disposition"
+            ]
+          },
+          "then": {
+            "required": [
+              "diagnostics"
+            ],
+            "properties": {
+              "diagnostics": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CandidatePublication": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "publishedAtSequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "candidate": {
+          "$ref": "ostf-generative-music-1.0.schema.json#/$defs/Candidate"
+        },
+        "resultProject": {
+          "$ref": "#/$defs/ProjectArtifact"
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "jobId",
+        "requestId",
+        "requestSha256",
+        "publishedAtSequence",
+        "candidate",
+        "resultProject"
+      ],
+      "additionalProperties": false,
+      "description": "Publication of an immutable staged Candidate and its actual complete OSTFP bytes. The result project's active context equals candidate.outputContextId. This is not an adoption receipt."
+    },
+    "DiagnosticMessage": {
+      "type": "object",
+      "properties": {
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "minItems": 1
+        },
+        "jobId": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Id"
+        },
+        "requestSha256": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Sha256"
+        },
+        "extensions": {
+          "$ref": "ostf-common-1.0.schema.json#/$defs/Extensions"
+        }
+      },
+      "required": [
+        "diagnostics"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "jobId": [
+          "requestSha256"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "capabilitiesRequest"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/CapabilitiesRequest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "capabilitiesResponse"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/CapabilitiesResponse"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "submit"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Submit"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "submission"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Submission"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "statusRequest"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/StatusRequest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "jobState"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/JobSnapshot"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "cancel"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Cancel"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "cancellation"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/Cancellation"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "candidate"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/CandidatePublication"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "diagnostic"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/DiagnosticMessage"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "capabilitiesResponse",
+              "submission",
+              "cancellation"
+            ]
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "inReplyTo"
+        ]
+      }
+    }
+  ]
+}

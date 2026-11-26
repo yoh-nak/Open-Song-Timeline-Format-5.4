@@ -1,0 +1,674 @@
+{
+  "catalogFormat": "OSTF-5.4-Authored-Examples",
+  "catalogVersion": "1.0.0",
+  "releaseVersion": "5.4.0",
+  "purpose": "Current authored native documents, expected projections, complete message records and truthful unsupported/unexecuted cases. This catalog is descriptive, not a validation result.",
+  "verification": {
+    "performed": false,
+    "runtimeExecuted": false,
+    "policy": "No schema validators, converters, DSP/AI engines, services or interoperability tests were run. Byte metadata is authored publication inventory."
+  },
+  "physicalExampleCount": 13,
+  "examples": [
+    {
+      "path": "examples/01-song.ostfl.json",
+      "title": "Lightweight musical source",
+      "features": [
+        "lite",
+        "whole-bar-chords",
+        "exact-quarter-units",
+        "untimed-lyrics"
+      ],
+      "description": "A compact two-section song with chords, one melodic track and lyric text. It is a Lite source, not an active full Score.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "aa286d8d22b6bb52ff8a1d5f17ac0ebef63c1f052762f1a6e1ce5570f38d876d",
+      "byteLength": 1202,
+      "schemaEntry": "schema/ostf-lite-1.0.schema.json"
+    },
+    {
+      "path": "examples/02-expanded-song.ostf",
+      "title": "Authored full expansion",
+      "features": [
+        "core-5.4",
+        "ppq-960",
+        "deterministic-projection"
+      ],
+      "description": "The expected Core expansion is authored as a complete document. No Lite converter was executed and no conversion pass is claimed.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "6742594deab5d72ca4a74386726f2c601f29806b63f4b016f3314d2e858027df",
+      "byteLength": 4563,
+      "schemaEntry": "schema/ostf-5.4.0.schema.json"
+    },
+    {
+      "path": "examples/03-musical-expression.ostfp",
+      "title": "Scoped intent and unresolved interpretation",
+      "features": [
+        "expression",
+        "existing-phrasing",
+        "unapplied-proposal",
+        "priority-conflict"
+      ],
+      "description": "Native Expression with exact Score binding, scoped curves, an authored unapplied numeric proposal and unresolved equal-priority conflict. Stored Notes retain their authored values.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "61736b1d4599b92235adf739dd3d16661430e9ae1b71b8be6dcb060bc6c17dfe",
+      "byteLength": 3017,
+      "packageManifestSchema": "schema/ostf-package-manifest-1.4.schema.json",
+      "nativeDocuments": [
+        {
+          "role": "expression",
+          "family": "OSTF-Musical-Expression",
+          "version": "1.0.0",
+          "path": "expression.json"
+        }
+      ],
+      "members": [
+        {
+          "path": "mimetype",
+          "byteLength": 32
+        },
+        {
+          "path": "manifest.json",
+          "byteLength": 678
+        },
+        {
+          "path": "score.ostf",
+          "byteLength": 4838
+        },
+        {
+          "path": "expression.json",
+          "byteLength": 5621
+        }
+      ]
+    },
+    {
+      "path": "examples/04-portable-dsp.ostfp",
+      "title": "Portable processing and instrument graphs",
+      "features": [
+        "portable-dsp",
+        "all-15-primitives",
+        "coefficient-resource",
+        "selected-portable-device",
+        "unselected-instrument-graph"
+      ],
+      "description": "Actual source WAV and coefficient bytes accompany processing plans using all15 primitive kinds. No DSP output was rendered or measured.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "52c50de7fcb95843be67192e8030ca3447d5bdf49c43af2e5ad32be7b0db6a31",
+      "byteLength": 8282,
+      "packageManifestSchema": "schema/ostf-package-manifest-1.4.schema.json",
+      "nativeDocuments": [
+        {
+          "role": "productionSession",
+          "family": "OSTF-Production-Session",
+          "version": "0.7.0",
+          "path": "production.json"
+        },
+        {
+          "role": "dsp",
+          "family": "OSTF-Portable-DSP",
+          "version": "1.0.0",
+          "path": "dsp.json"
+        },
+        {
+          "role": "supplement",
+          "family": "OSTF-Authored-DSP-Example",
+          "version": "1.0.0",
+          "path": "example.json"
+        }
+      ],
+      "members": [
+        {
+          "path": "mimetype",
+          "byteLength": 32
+        },
+        {
+          "path": "manifest.json",
+          "byteLength": 2080
+        },
+        {
+          "path": "assets/source.wav",
+          "byteLength": 96044
+        },
+        {
+          "path": "dsp.json",
+          "byteLength": 13124
+        },
+        {
+          "path": "example.json",
+          "byteLength": 959
+        },
+        {
+          "path": "production.json",
+          "byteLength": 1882
+        },
+        {
+          "path": "resources/two-tap.f64le",
+          "byteLength": 16
+        },
+        {
+          "path": "score.ostf",
+          "byteLength": 761
+        }
+      ]
+    },
+    {
+      "path": "examples/05-dsp-fallback.ostfp",
+      "title": "Explicit retained-audio selection",
+      "features": [
+        "native-alternative",
+        "portable-alternative",
+        "retained-audio",
+        "explicit-selection",
+        "unassessed-equivalence"
+      ],
+      "description": "An independently authored retained audio fixture is selected while the covered source channel is muted. It is not claimed to be output from the described plugin or graph.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "55a5ddf6280ff6d279cce3689e089e969f752ead8d17f6609aab3e41a21c42a1",
+      "byteLength": 12078,
+      "packageManifestSchema": "schema/ostf-package-manifest-1.4.schema.json",
+      "nativeDocuments": [
+        {
+          "role": "productionSession",
+          "family": "OSTF-Production-Session",
+          "version": "0.7.0",
+          "path": "production.json"
+        },
+        {
+          "role": "dsp",
+          "family": "OSTF-Portable-DSP",
+          "version": "1.0.0",
+          "path": "dsp.json"
+        },
+        {
+          "role": "supplement",
+          "family": "OSTF-Authored-DSP-Example",
+          "version": "1.0.0",
+          "path": "example.json"
+        }
+      ],
+      "members": [
+        {
+          "path": "mimetype",
+          "byteLength": 32
+        },
+        {
+          "path": "manifest.json",
+          "byteLength": 2070
+        },
+        {
+          "path": "assets/retained.wav",
+          "byteLength": 96044
+        },
+        {
+          "path": "assets/source.wav",
+          "byteLength": 96044
+        },
+        {
+          "path": "dsp.json",
+          "byteLength": 2094
+        },
+        {
+          "path": "example.json",
+          "byteLength": 725
+        },
+        {
+          "path": "production.json",
+          "byteLength": 3077
+        },
+        {
+          "path": "score.ostf",
+          "byteLength": 767
+        }
+      ]
+    },
+    {
+      "path": "examples/06-lite-loss-report.json",
+      "title": "Strict Lite collapse rejection",
+      "features": [
+        "lite-collapse",
+        "loss-report",
+        "unsupported-rich-data"
+      ],
+      "description": "A ConversionReport records the expected strict rejection for Core phrasing, an Expression companion and package identity that the Lite subset cannot preserve. The report is not a Lite root.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "e541cb8b17d412a479696160b9881855005a07d4aa28869d7fca3186edab7ed1",
+      "byteLength": 1449,
+      "schemaEntry": "schema/ostf-lite-1.0.schema.json#/$defs/ConversionReport"
+    },
+    {
+      "path": "examples/07-implementation-profile.json",
+      "title": "Minimal Basic reader declaration",
+      "features": [
+        "implementation-profile",
+        "basic-reader",
+        "authored-capability"
+      ],
+      "description": "An illustrative Basic reader declaration and coherent offer. It does not claim an implemented runtime, renderer or generation engine.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "a2eec71b522b0ca32258c168ca427ac5d2af1f0404e4ad83eff53ab50e47f27c",
+      "byteLength": 1105,
+      "schemaEntry": "schema/ostf-implementation-profile-1.0.schema.json"
+    },
+    {
+      "path": "examples/08-efficient-exchange.json",
+      "title": "Complete efficient exchange scenarios",
+      "features": [
+        "efficient-exchange",
+        "all-13-operations",
+        "chunks",
+        "fragments",
+        "byte-recipes",
+        "staging",
+        "atomic-commit",
+        "stale-base",
+        "unknown-outcome"
+      ],
+      "description": "An explicitly illustrative catalog wrapper with real bound artifact bytes and29 complete envelopes across5 mutually exclusive/independent scenarios. The wrapper is not itself a protocol envelope.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "c21391be2a8913610c2efcf1baff1b160912dc72d48735ae874f70be2a604b51",
+      "byteLength": 46664
+    },
+    {
+      "path": "examples/09-reproducibility.ostfp",
+      "title": "Declarations and unexecuted observations",
+      "features": [
+        "reproducibility",
+        "bytes-versus-json-values",
+        "not-run-observations"
+      ],
+      "description": "Two independently authored JSON byte resources support expected comparison examples. Three observations are not-run, with explicit expectedOutcome. No comparison process ran.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "5849324777a744608eff8801e06923becea4cb64dadd6968d85a85657f104ae8",
+      "byteLength": 2976,
+      "members": [
+        {
+          "path": "mimetype",
+          "byteLength": 32
+        },
+        {
+          "path": "manifest.json",
+          "byteLength": 1521
+        },
+        {
+          "path": "reproducibility.json",
+          "byteLength": 4854
+        },
+        {
+          "path": "resources/reference-a.json",
+          "byteLength": 25
+        },
+        {
+          "path": "resources/reference-b.json",
+          "byteLength": 36
+        },
+        {
+          "path": "score.ostf",
+          "byteLength": 755
+        }
+      ],
+      "packageManifestSchema": "schema/ostf-package-manifest-1.4.schema.json"
+    },
+    {
+      "path": "examples/10-generative-portable-project.ostfp",
+      "title": "Generation with Expression and Portable DSP",
+      "features": [
+        "generative-1.1",
+        "expression-conditioning",
+        "portable-dsp-output",
+        "complete-musical-context",
+        "protected-documents"
+      ],
+      "description": "A full current native project and separate history-free musical snapshot include Score, Production, Expression, DSP and actual assets. One unexecuted symbolic transform request asks for native Expression/DSP outputs; protected Score/Production remain read context. No candidate or adopted result is claimed.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "314929837f4ab1940016f8d1416d0f1395e8f410bbc7064a97aec007f5781873",
+      "byteLength": 21793,
+      "members": [
+        {
+          "path": "mimetype",
+          "byteLength": 32
+        },
+        {
+          "path": "manifest.json",
+          "byteLength": 3272
+        },
+        {
+          "path": "assets/source.wav",
+          "byteLength": 96044
+        },
+        {
+          "path": "contexts/base.ostfp",
+          "byteLength": 9817
+        },
+        {
+          "path": "dsp.json",
+          "byteLength": 13124
+        },
+        {
+          "path": "expression.json",
+          "byteLength": 5621
+        },
+        {
+          "path": "generation.json",
+          "byteLength": 6926
+        },
+        {
+          "path": "production.json",
+          "byteLength": 2537
+        },
+        {
+          "path": "resources/request.json",
+          "byteLength": 3579
+        },
+        {
+          "path": "resources/two-tap.f64le",
+          "byteLength": 16
+        },
+        {
+          "path": "score.ostf",
+          "byteLength": 4838
+        }
+      ],
+      "packageManifestSchema": "schema/ostf-package-manifest-1.4.schema.json"
+    },
+    {
+      "path": "examples/11-generation-submit.json",
+      "title": "Current exact-byte Generation Exchange submission",
+      "features": [
+        "generation-exchange-1.1",
+        "original-request-bytes",
+        "full-project-artifact"
+      ],
+      "description": "A complete unexecuted submit envelope with real original UTF-8 Request bytes, digest/length and the exact full ProjectArtifact in example10. The request/project do not contain their own enclosing digest.",
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "b161da273e4a50cadd226c5b5775217b05628d559e681e9a705cb4ca98a6f066",
+      "byteLength": 9568,
+      "schemaEntry": "schema/ostf-generation-exchange-1.1.schema.json"
+    },
+    {
+      "path": "examples/12-generation-candidate.ostfp",
+      "title": "Complete authored Generation 1.1 candidate with Expression and DSP",
+      "description": "Full Manifest 1.4 result project with immutable base/output musical snapshots and native Generation 1.1 Candidate. Changes energy.main at tick 30720 from 0.75 to 0.8 and portable-chain feedback gain from 0.25 to 0.2. Original Request, capability, protected Score/Production and resource bytes are retained; no adoption receipt or engine output is claimed.",
+      "features": [
+        "generation-1.1-candidate",
+        "native-expression-output",
+        "native-portable-dsp-output",
+        "history-free-contexts",
+        "protected-score-production",
+        "exact-resource-closure",
+        "staged-not-adopted",
+        "authored-assessments"
+      ],
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "61d637038b1c257d8ec1d0cfe44bfddef8080b0358a578e28712ed696bf92ded",
+      "byteLength": 31869,
+      "members": [
+        {
+          "path": "mimetype",
+          "sha256": "48983f826d320ef421a931b229a6cfa8fc4622075331f7eecc65d6a73156067c",
+          "byteLength": 32
+        },
+        {
+          "path": "manifest.json",
+          "sha256": "3edd5f92ab8deff6d15d170e53a2420ea14a2c92610c1735ab6ad55f624574ea",
+          "byteLength": 3716
+        },
+        {
+          "path": "assets/source.wav",
+          "sha256": "12e009dad454793e3334d6bf112c1663730ffc41aa0956fea676cd46fffed631",
+          "byteLength": 96044
+        },
+        {
+          "path": "contexts/base.ostfp",
+          "sha256": "6c1779e3a98be6255c0dbb9ee2e902af9a4dd89335545a982d235976f7efa509",
+          "byteLength": 9817
+        },
+        {
+          "path": "dsp.json",
+          "sha256": "5ba24fee9cc1d7ca6d13cd4c4c97d8f0336172e9d9ab21901a231aee95ec68f1",
+          "byteLength": 13123
+        },
+        {
+          "path": "expression.json",
+          "sha256": "efa7ccc332160346baff0eff03e1dc897b34c09f5c364ada3837f10b72606fb0",
+          "byteLength": 5620
+        },
+        {
+          "path": "generation.json",
+          "sha256": "7633ef08a597baa156c4fe648dfa6d599e6d319ca5a5408c7893217a0747af81",
+          "byteLength": 12667
+        },
+        {
+          "path": "production.json",
+          "sha256": "72803da5b300e392816bba5f6d22173dccf56b606f6b9093f03329c7b3fa69d8",
+          "byteLength": 2537
+        },
+        {
+          "path": "resources/request.json",
+          "sha256": "feb606a47861d838645aa70c05522a32493329c9afd46200b33e68fa5e0315a2",
+          "byteLength": 3579
+        },
+        {
+          "path": "resources/two-tap.f64le",
+          "sha256": "606e5166986dd9f186277d16e3d18bae3887a944a829487b59fd8672bbb20251",
+          "byteLength": 16
+        },
+        {
+          "path": "score.ostf",
+          "sha256": "2822669e2f8a546f3a485e11f8a442660935612460a4f28784b97f992dd4d7b7",
+          "byteLength": 4838
+        },
+        {
+          "path": "contexts/output.ostfp",
+          "sha256": "efd7bbfd623fa6d10195119b8faca804aa3947b01b7e126517cca454143b299b",
+          "byteLength": 9815
+        }
+      ],
+      "witnesses": {
+        "candidateId": "candidate-structured-transform",
+        "baseContextId": "base-with-expression-and-dsp",
+        "outputContextId": "output-with-expression-and-dsp",
+        "request": {
+          "sha256": "feb606a47861d838645aa70c05522a32493329c9afd46200b33e68fa5e0315a2",
+          "byteLength": 3579
+        },
+        "baseSnapshot": {
+          "sha256": "6c1779e3a98be6255c0dbb9ee2e902af9a4dd89335545a982d235976f7efa509",
+          "byteLength": 9817
+        },
+        "outputSnapshot": {
+          "sha256": "efd7bbfd623fa6d10195119b8faca804aa3947b01b7e126517cca454143b299b",
+          "byteLength": 9815
+        },
+        "sourceProject": {
+          "sha256": "314929837f4ab1940016f8d1416d0f1395e8f410bbc7064a97aec007f5781873",
+          "byteLength": 21793
+        }
+      },
+      "packageManifestSchema": "schema/ostf-package-manifest-1.4.schema.json"
+    },
+    {
+      "path": "examples/13-generation-exchange.json",
+      "title": "Complete Generation Exchange 1.1 workflow catalog",
+      "description": "Twenty-four complete envelopes across five explicitly separate authored scenarios cover all ten operations: coherent capability discovery, exact original submit, acceptance/status, complete candidate delivery, success, late cancellation, same-key replay, early cancellation, failure polling, pre-job rejection and a service diagnostic. Each message uses the current 1.1 schema; the wrapper is illustrative and no job was executed.",
+      "features": [
+        "all-10-generation-exchange-operations",
+        "complete-envelopes",
+        "exact-request-bytes",
+        "actual-result-project-artifact",
+        "coherent-offer",
+        "terminal-immutability",
+        "idempotent-replay",
+        "early-cancellation",
+        "failed-job",
+        "pre-job-rejection",
+        "diagnostic",
+        "no-adoption"
+      ],
+      "authorship": "authored-fixture",
+      "runtimeExecuted": false,
+      "verificationExecuted": false,
+      "sha256": "01c60dba19a40805bc9de453ba35decb2973bd8f6ba7570845b02e0e20066d64",
+      "byteLength": 62896,
+      "inventory": {
+        "scenarioCount": 5,
+        "messageCount": 24,
+        "operationCount": 10,
+        "operations": [
+          "cancel",
+          "cancellation",
+          "candidate",
+          "capabilitiesRequest",
+          "capabilitiesResponse",
+          "diagnostic",
+          "jobState",
+          "statusRequest",
+          "submission",
+          "submit"
+        ]
+      }
+    }
+  ],
+  "efficientExchangeExamples": {
+    "path": "examples/08-efficient-exchange.json",
+    "wrapperIsProtocolEnvelope": false,
+    "messageSchema": "schema/ostf-efficient-exchange-1.0.schema.json",
+    "artifactCount": 7,
+    "messageCount": 29,
+    "operationCount": 13,
+    "operations": [
+      "inventoryRequest",
+      "inventory",
+      "blobRequest",
+      "blobChunk",
+      "fragmentRequest",
+      "fragment",
+      "propose",
+      "proposalStatus",
+      "statusRequest",
+      "commit",
+      "commitResult",
+      "discard",
+      "diagnostic"
+    ],
+    "scenarios": [
+      {
+        "id": "normal-stage-commit-replay",
+        "messageCount": 18,
+        "jsonPointer": "/scenarios/0/messages",
+        "description": "Expected normal path from inventory/fragment reads through staged delta, application and idempotent replay. The host owns the complete base; the short source chunk is a read example, not the entire base transfer."
+      },
+      {
+        "id": "alternative-stale-base",
+        "messageCount": 3,
+        "jsonPointer": "/scenarios/1/messages",
+        "description": "Alternative continuation from ready, before normal commit. The user changed active music. This is not a later event after the applied normal path."
+      },
+      {
+        "id": "alternative-discard",
+        "messageCount": 4,
+        "jsonPointer": "/scenarios/2/messages",
+        "description": "Alternative continuation from ready. Discard wins before commit; a later commit is not applied."
+      },
+      {
+        "id": "bounded-transfer-rejection",
+        "messageCount": 2,
+        "jsonPointer": "/scenarios/3/messages",
+        "description": "Independent deliberately invalid/out-of-bounds request and its expected diagnostic. It illustrates rejection, not a valid requested range."
+      },
+      {
+        "id": "alternative-unknown-outcome",
+        "messageCount": 2,
+        "jsonPointer": "/scenarios/4/messages",
+        "description": "Alternative commit-recovery case when actual application cannot be established. No automatic new-key resubmission is shown."
+      }
+    ]
+  },
+  "generationExchangeExamples": {
+    "path": "examples/13-generation-exchange.json",
+    "protocolVersion": "1.1.0",
+    "wrapperIsProtocolEnvelope": false,
+    "messageSchema": "schema/ostf-generation-exchange-1.1.schema.json",
+    "standaloneSubmit": "examples/11-generation-submit.json",
+    "requestProject": "examples/10-generative-portable-project.ostfp",
+    "requestBytesInsideProject": "resources/request.json",
+    "candidateProject": "examples/12-generation-candidate.ostfp",
+    "messageCount": 24,
+    "operationCount": 10,
+    "operations": [
+      "cancel",
+      "cancellation",
+      "candidate",
+      "capabilitiesRequest",
+      "capabilitiesResponse",
+      "diagnostic",
+      "jobState",
+      "statusRequest",
+      "submission",
+      "submit"
+    ],
+    "scenarios": [
+      {
+        "id": "normal-success-late-cancel-replay",
+        "messageCount": 13,
+        "jsonPointer": "/scenarios/0/messages",
+        "description": "Authored normal path: filtered coherent offer, original submit, acceptance at queued sequence 0, running sequence 1, immutable candidate publication at sequence 2, then success at sequence 3 with exactly one requested candidate. A late cancellation and same-key submit replay return the identical terminal snapshot. No host adoption is shown."
+      },
+      {
+        "id": "alternative-early-cancellation",
+        "messageCount": 5,
+        "jsonPointer": "/scenarios/1/messages",
+        "description": "Alternative continuation immediately after g54-running in the normal scenario, before g54-candidate. It replaces the normal suffix and is not a continuation after success. The request flag is set at sequence 2; cancellation finishes at sequence 3 without a candidate. Repeated cancellation returns the same terminal snapshot."
+      },
+      {
+        "id": "alternative-failure",
+        "messageCount": 3,
+        "jsonPointer": "/scenarios/2/messages",
+        "description": "Alternative continuation immediately after g54-running, before any candidate. It replaces the normal suffix and does not follow success or cancellation. Failed sequence 2 contains an error diagnostic; a later poll returns the same immutable failed snapshot."
+      },
+      {
+        "id": "alternative-submission-rejection",
+        "messageCount": 2,
+        "jsonPointer": "/scenarios/3/messages",
+        "description": "Independent alternative with no pre-existing job or idempotency entry. A hypothetical peer cannot obtain the actual requestProject bytes and rejects before acceptance. It is not a retry of an already accepted job; the same release request remains intact."
+      },
+      {
+        "id": "independent-service-diagnostic",
+        "messageCount": 1,
+        "jsonPointer": "/scenarios/4/messages",
+        "description": "Independent complete diagnostic envelope illustrating a service limit. This example has no job and is not a state transition in any other scenario."
+      }
+    ],
+    "scope": "Complete current1.1 envelopes for all ten operations. Candidate edits are directly authored fixture data; no engine/job/adoption execution or measured artistic quality is claimed."
+  },
+  "inheritedExamples": {
+    "archive": "inherited/OSTF_5.3.0_GitHub_Release.zip",
+    "releaseVersion": "5.3.0",
+    "physicalExampleCount": 13,
+    "generationExchangeMessageCount": 23,
+    "scope": "Complete original examples and earlier nested5.2 archive retained without relabeling. They supplement current examples and are not counted as new5.4 native files."
+  },
+  "countingRule": "Count outer repository files. Internal OSTFP members, nested snapshots and embedded envelopes are separate data records, not additional repository upload entries."
+}
